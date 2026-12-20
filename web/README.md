@@ -1,0 +1,68 @@
+# Ledgerline
+
+The back office for small businesses: a multi-tenant SaaS dashboard for invoices, customers, expenses and the team, with subscription plans and mock billing. Built for Caribbean small businesses.
+
+This is a portfolio concept. Companies, people and figures are made up, and no real money moves: plan charges are recorded against demo cards only.
+
+## What's in it
+
+| Folder | What it is |
+|---|---|
+| `web/` | Next.js 16 web app and the API that the phone app also uses |
+| `mobile/` | Expo (React Native) app for Android and iOS |
+
+## Features
+
+- **Company sign-up:** create an account and a company in one step; you become its owner on the free Starter plan.
+- **Several companies, one login:** switch between companies from the sidebar, or start a new one.
+- **Team roles:** owner, admin, member and viewer, enforced on every API route.
+  - Owner: everything, including the plan and the card.
+  - Admin: invites and manages the team and all records, but not billing.
+  - Member: creates invoices, customers and expenses.
+  - Viewer: sees everything, changes nothing (for an accountant).
+- **Subscription plans with mock billing:** Starter (free, 3 seats, 10 invoices a month), Growth (J$4,900, 10 seats, activity log, expense reports) and Scale (J$14,900, 50 seats). Seat and invoice limits are enforced, upgrades charge a demo card and appear in the billing history, and downgrades are blocked when the team is too big.
+- **Dashboard:** money in, money out, what's owed, overdue invoices, a six-month chart and best customers.
+- **Invoices:** create with line items, save as draft or send, mark paid, print. Overdue is worked out from the due date.
+- **Customers and expenses:** with totals, categories and a 90-day breakdown.
+- **Activity log:** who did what, on paid plans.
+
+## Data kept separate per company
+
+Every table that holds business data has a `company_id`. Each API route starts with `requireCtx()` in `web/src/lib/auth.ts`, which finds the caller's active company and role, and every query after that filters by that company. A record from another company is answered with "not found", including when its id is guessed. The browser test signs in as the owner of another company and checks that none of Blue Mahoe Coffee's data shows.
+
+## Demo accounts
+
+The password for each is `demo1234`, or use the one-tap buttons on the sign-in page.
+
+| Who | Email | Role |
+|---|---|---|
+| Alicia Brown | owner@ledgerline.demo | Owner of Blue Mahoe Coffee (Growth) and Mahoe Events (Starter) |
+| Tasha Green | admin@ledgerline.demo | Admin at Blue Mahoe Coffee |
+| Andre Lewis | member@ledgerline.demo | Member at Blue Mahoe Coffee |
+| Grace Clarke | viewer@ledgerline.demo | Viewer (accountant) at Blue Mahoe Coffee |
+| Kemar Reid | kemar@kingstonfixit.demo | Owner of Kingston Fix-It, a separate company |
+
+## Stack
+
+- **Web:** Next.js 16 (App Router, route handlers, proxy for CORS), React 19, TypeScript, Tailwind CSS 4, lucide icons
+- **Database:** Postgres on Neon (`@neondatabase/serverless`). With no `DATABASE_URL`, an in-memory PGlite database is used so it runs with zero setup. The schema and sample data are created on first request.
+- **Auth:** HMAC-signed session tokens (cookie on the web, Bearer token on the phone), scrypt password hashes
+- **Mobile:** Expo SDK 58, Expo Router, React Native, SecureStore for the token
+
+## Run it
+
+```bash
+cd web
+npm ci
+npm run dev          # http://localhost:3000, uses PGlite in memory
+```
+
+For a real database, set `DATABASE_URL` (Neon connection string) and `SESSION_SECRET` (any long random string).
+
+```bash
+cd mobile
+npm ci
+npx expo start       # extra.apiUrl in app.json points at the web app
+```
+
+Android APKs are built by GitHub Actions on every push that changes `mobile/` and attached to the `latest-apk` release.
