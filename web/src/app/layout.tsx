@@ -3,6 +3,7 @@ import { SessionProvider } from "@/components/session";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  appleWebApp: { capable: true, title: "Ledgerline", statusBarStyle: "default" },
   title: "Ledgerline · the back office for small businesses",
   description: "A concept SaaS dashboard for small businesses: invoices, customers, expenses, team roles and subscription plans, with each company's data kept separate.",
 };
