@@ -93,7 +93,7 @@ export default function Home() {
           <Pressable onPress={() => router.push('/invoices')}><Text style={{ color: colors.accent, fontWeight: '700' }}>See all</Text></Pressable>
         </View>
         <Card style={{ padding: 0, overflow: 'hidden' }}>
-          {data.recent.length === 0 ? <Text style={{ padding: 16, color: colors.textDim }}>No invoices yet.</Text> : data.recent.map((r, i) => <InvoiceItem key={r.id} r={r} last={i === data.recent.length - 1} />)}
+          {data.recent.length === 0 ? <Text style={{ padding: 16, color: colors.textDim }}>No invoices yet.</Text> : data.recent.map((r, i) => <InvoiceItem index={i} key={r.id} r={r} last={i === data.recent.length - 1} />)}
         </Card>
       </View>
     </ScrollView>

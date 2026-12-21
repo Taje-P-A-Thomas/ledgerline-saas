@@ -40,7 +40,7 @@ export default function Invoices() {
           keyExtractor={(r) => String(r.id)}
           refreshControl={<RefreshControl refreshing={false} onRefresh={() => reload()} tintColor={colors.accent} />}
           style={{ marginHorizontal: 18, marginBottom: 12, backgroundColor: colors.surface, borderRadius: 18, borderWidth: 1, borderColor: colors.border }}
-          renderItem={({ item, index }) => <InvoiceItem r={item} last={index === rows.length - 1} />}
+          renderItem={({ item, index }) => <InvoiceItem index={index} r={item} last={index === rows.length - 1} />}
           ListEmptyComponent={<Empty icon="document-text-outline" title={status === 'overdue' ? 'Nothing overdue' : 'No invoices here'} body={status === 'overdue' ? 'Every invoice is paid on time.' : 'Create an invoice to bill a customer.'} />}
         />
       )}
