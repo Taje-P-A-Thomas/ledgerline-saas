@@ -67,7 +67,7 @@ export default function NewInvoice() {
               </View>
             </Card>
           ))}
-          <Pressable onPress={() => setLines([...lines, { desc: '', qty: '1', price: '' }])}><Text style={{ color: colors.accent, fontWeight: '700' }}>+ Add a line</Text></Pressable>
+          <Pressable style={{ minWidth: 32, minHeight: 32, alignItems: 'center', justifyContent: 'center' }} onPress={() => setLines([...lines, { desc: '', qty: '1', price: '' }])}><Text style={{ color: colors.accent, fontWeight: '700' }}>+ Add a line</Text></Pressable>
         </View>
 
         <View style={{ gap: 8 }}>

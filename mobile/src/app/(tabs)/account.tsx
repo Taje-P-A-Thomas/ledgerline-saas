@@ -66,7 +66,7 @@ export default function Account() {
         <Card style={{ gap: 8 }}>
           <Text style={ui.h2}>About Ledgerline</Text>
           <Text style={{ color: colors.textDim, lineHeight: 20 }}>A portfolio concept of a small-business dashboard. The companies, people and figures are made up, and plan charges go to demo cards only.</Text>
-          <Pressable onPress={() => Linking.openURL(API_URL)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
+          <Pressable onPress={() => Linking.openURL(API_URL)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4, minHeight: 32 }}>
             <Ionicons name="globe-outline" size={16} color={colors.accent} />
             <Text style={{ color: colors.accent, fontWeight: '700' }}>Open Ledgerline on the web</Text>
           </Pressable>

@@ -22,7 +22,7 @@ export default function Expenses() {
           <Ionicons name="add" size={24} color="#fff" />
         </Pressable>
       ) : undefined} />
-      <FlatList
+      <FlatList focusable accessibilityLabel="Expenses"
         data={data.expenses}
         keyExtractor={(x) => String(x.id)}
         refreshControl={<RefreshControl refreshing={false} onRefresh={() => reload()} tintColor={colors.accent} />}

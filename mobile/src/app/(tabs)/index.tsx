@@ -90,7 +90,7 @@ export default function Home() {
 
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 4 }}>
           <Text style={ui.h2}>Latest invoices</Text>
-          <Pressable onPress={() => router.push('/invoices')}><Text style={{ color: colors.accent, fontWeight: '700' }}>See all</Text></Pressable>
+          <Pressable style={{ minWidth: 32, minHeight: 32, alignItems: 'center', justifyContent: 'center' }} onPress={() => router.push('/invoices')}><Text style={{ color: colors.accent, fontWeight: '700' }}>See all</Text></Pressable>
         </View>
         <Card style={{ padding: 0, overflow: 'hidden' }}>
           {data.recent.length === 0 ? <Text style={{ padding: 16, color: colors.textDim }}>No invoices yet.</Text> : data.recent.map((r, i) => <InvoiceItem index={i} key={r.id} r={r} last={i === data.recent.length - 1} />)}
