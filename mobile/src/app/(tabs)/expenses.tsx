@@ -46,7 +46,7 @@ export default function Expenses() {
                 </View>
               </>
             ) : (
-              <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: colors.amberSoft, padding: 12, borderRadius: 12 }}>
+              <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: colors.amberSoft, padding: 12, borderRadius: 7 }}>
                 <Ionicons name="lock-closed" size={16} color={colors.amber} />
                 <Text style={{ color: colors.amber, flex: 1, fontWeight: '600' }}>Expense reports come with the Growth plan.</Text>
               </View>
@@ -55,7 +55,7 @@ export default function Expenses() {
         }
         renderItem={({ item: x }) => (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-            <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: EXPENSE_COLORS[x.category] + '22', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 38, height: 38, borderRadius: 7, backgroundColor: EXPENSE_COLORS[x.category] + '22', alignItems: 'center', justifyContent: 'center' }}>
               <View style={{ width: 12, height: 12, borderRadius: 4, backgroundColor: EXPENSE_COLORS[x.category] }} />
             </View>
             <View style={{ flex: 1 }}>

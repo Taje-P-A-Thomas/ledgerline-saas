@@ -25,7 +25,7 @@ export function DemoList({ current }: { current?: string }) {
       {DEMOS.map((d) => (
         <Pressable key={d.role} onPress={() => go(d.role)} disabled={!!busy}>
           <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderColor: current === d.name ? colors.accent : colors.border }}>
-            <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 42, height: 42, borderRadius: 7, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name={d.icon} size={20} color={colors.accent} />
             </View>
             <View style={{ flex: 1 }}>

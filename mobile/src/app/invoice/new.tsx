@@ -60,9 +60,9 @@ export default function NewInvoice() {
               <TextInput placeholder="What you did or sold" placeholderTextColor={colors.textMuted} value={l.desc} onChangeText={(v) => setLine(i, 'desc', v)} style={{ fontSize: 15, color: colors.text, fontWeight: '600', minHeight: 32 }} accessibilityLabel="Description" />
               <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
                 <Text style={{ color: colors.textDim }}>Qty</Text>
-                <TextInput value={l.qty} onChangeText={(v) => setLine(i, 'qty', v.replace(/[^\d]/g, ''))} keyboardType="number-pad" style={{ width: 50, height: 38, borderRadius: 10, backgroundColor: colors.surface2, textAlign: 'center', color: colors.text }} accessibilityLabel="Quantity" />
+                <TextInput value={l.qty} onChangeText={(v) => setLine(i, 'qty', v.replace(/[^\d]/g, ''))} keyboardType="number-pad" style={{ width: 50, height: 38, borderRadius: 6, backgroundColor: colors.surface2, textAlign: 'center', color: colors.text }} accessibilityLabel="Quantity" />
                 <Text style={{ color: colors.textDim, marginLeft: 6 }}>J$</Text>
-                <TextInput value={l.price} onChangeText={(v) => setLine(i, 'price', v.replace(/[^\d]/g, ''))} keyboardType="number-pad" placeholder="Price" placeholderTextColor={colors.textMuted} style={{ flex: 1, height: 38, borderRadius: 10, backgroundColor: colors.surface2, paddingHorizontal: 10, color: colors.text }} accessibilityLabel="Price" />
+                <TextInput value={l.price} onChangeText={(v) => setLine(i, 'price', v.replace(/[^\d]/g, ''))} keyboardType="number-pad" placeholder="Price" placeholderTextColor={colors.textMuted} style={{ flex: 1, height: 38, borderRadius: 6, backgroundColor: colors.surface2, paddingHorizontal: 10, color: colors.text }} accessibilityLabel="Price" />
                 {lines.length > 1 ? <Pressable accessibilityLabel="Remove line" onPress={() => setLines(lines.filter((_, j) => j !== i))}><Ionicons name="trash-outline" size={20} color={colors.textMuted} /></Pressable> : null}
               </View>
             </Card>
@@ -74,7 +74,7 @@ export default function NewInvoice() {
           <Text style={ui.h2}>Payment due</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {[[0, 'On receipt'], [7, '7 days'], [14, '14 days'], [30, '30 days']].map(([d, label]) => (
-              <Pressable key={d} onPress={() => setDue(d as number)} style={{ flex: 1, paddingVertical: 10, borderRadius: 12, alignItems: 'center', borderWidth: 2, borderColor: due === d ? colors.accent : colors.border, backgroundColor: due === d ? colors.accentSoft : colors.surface }}>
+              <Pressable key={d} onPress={() => setDue(d as number)} style={{ flex: 1, paddingVertical: 10, borderRadius: 7, alignItems: 'center', borderWidth: 2, borderColor: due === d ? colors.accent : colors.border, backgroundColor: due === d ? colors.accentSoft : colors.surface }}>
                 <Text style={{ fontWeight: '700', fontSize: 12, color: due === d ? colors.accentDark : colors.text }}>{label}</Text>
               </Pressable>
             ))}

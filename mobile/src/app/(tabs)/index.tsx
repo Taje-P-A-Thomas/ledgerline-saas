@@ -30,7 +30,7 @@ export default function Home() {
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingBottom: 32 }} refreshControl={<RefreshControl refreshing={false} onRefresh={() => reload()} tintColor={colors.accent} />}>
-      <LinearGradient colors={['#312E81', '#4F46E5']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ paddingTop: insets.top + 14, paddingHorizontal: 20, paddingBottom: 22, borderBottomLeftRadius: 26, borderBottomRightRadius: 26 }}>
+      <LinearGradient colors={['#312E81', '#4F46E5']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ paddingTop: insets.top + 14, paddingHorizontal: 20, paddingBottom: 22, borderBottomLeftRadius: 14, borderBottomRightRadius: 14 }}>
         <Pressable onPress={() => router.push('/account')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <CompanyMark name={c.name} color={c.color} size={34} />
           <View style={{ flex: 1 }}>
@@ -43,7 +43,7 @@ export default function Home() {
         <Text style={{ color: '#fff', fontSize: 34, fontWeight: '900', letterSpacing: -0.8 }}>{money(k.revenue)}</Text>
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
           {[['Owed to you', money(k.outstanding)], ['Spent', money(k.spent)]].map(([l, v]) => (
-            <View key={l} style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 14, padding: 12 }}>
+            <View key={l} style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 8, padding: 12 }}>
               <Text style={{ color: 'rgba(255,255,255,0.75)', fontSize: 12 }}>{l}</Text>
               <Text style={{ color: '#fff', fontWeight: '800', fontSize: 17 }} numberOfLines={1} adjustsFontSizeToFit>{v}</Text>
             </View>
@@ -53,7 +53,7 @@ export default function Home() {
 
       <View style={{ padding: 18, gap: 14 }}>
         {k.overdue_count ? (
-          <Pressable onPress={() => router.push({ pathname: '/invoices', params: { status: 'overdue' } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.dangerSoft, borderRadius: 14, padding: 14 }}>
+          <Pressable onPress={() => router.push({ pathname: '/invoices', params: { status: 'overdue' } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.dangerSoft, borderRadius: 8, padding: 14 }}>
             <Ionicons name="alert-circle" size={20} color={colors.danger} />
             <Text style={{ flex: 1, color: colors.danger, fontWeight: '700' }}>{k.overdue_count} overdue, {money(k.overdue)} in total</Text>
             <Ionicons name="chevron-forward" size={18} color={colors.danger} />
@@ -106,7 +106,7 @@ function Legend({ color, label }: { color: string; label: string }) {
 
 function Quick({ icon, label, onPress, accent }: { icon: 'people'; label: string; onPress: () => void; accent?: boolean } | { icon: 'receipt' | 'add-circle'; label: string; onPress: () => void; accent?: boolean }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => ({ flex: 1, backgroundColor: accent ? colors.accent : colors.surface, borderRadius: 16, padding: 12, gap: 6, borderWidth: accent ? 0 : 1, borderColor: colors.border, opacity: pressed ? 0.85 : 1 })}>
+    <Pressable onPress={onPress} style={({ pressed }) => ({ flex: 1, backgroundColor: accent ? colors.accent : colors.surface, borderRadius: 9, padding: 12, gap: 6, borderWidth: accent ? 0 : 1, borderColor: colors.border, opacity: pressed ? 0.85 : 1 })}>
       <Ionicons name={icon} size={20} color={accent ? '#fff' : colors.accent} />
       <Text style={{ fontWeight: '700', color: accent ? '#fff' : colors.text, fontSize: 13 }} numberOfLines={1}>{label}</Text>
     </Pressable>

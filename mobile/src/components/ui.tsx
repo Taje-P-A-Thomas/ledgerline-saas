@@ -158,14 +158,14 @@ export function Row({ label, value, strong, tone }: { label: string; value: stri
 }
 
 export const styles = StyleSheet.create({
-  btn: { minHeight: 48, borderRadius: 14, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  card: { backgroundColor: colors.surface, borderRadius: 18, padding: 16, borderWidth: 1, borderColor: colors.border, ...shadow },
+  btn: { minHeight: 48, borderRadius: 8, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  card: { backgroundColor: colors.surface, borderRadius: 10, padding: 16, borderWidth: 1, borderColor: colors.border, ...shadow },
   label: { fontSize: 13, fontWeight: '700', color: colors.textDim },
-  input: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 12, paddingHorizontal: 14, minHeight: 48, fontSize: 15, color: colors.text },
+  input: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 7, paddingHorizontal: 14, minHeight: 48, fontSize: 15, color: colors.text },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, paddingBottom: 12, backgroundColor: colors.bg },
   backBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 22, fontWeight: '800', color: colors.text, letterSpacing: -0.3 },
+  headerTitle: { fontSize: 22, fontWeight: '800', color: colors.text, letterSpacing: -0.3, fontVariant: ['tabular-nums'] },
   headerSub: { fontSize: 13, color: colors.textDim, marginTop: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  h2: { fontSize: 18, fontWeight: '800', color: colors.text, letterSpacing: -0.2 },
+  h2: { fontSize: 18, fontWeight: '800', color: colors.text, letterSpacing: -0.2, fontVariant: ['tabular-nums'] },
 });

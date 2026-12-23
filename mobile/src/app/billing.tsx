@@ -28,7 +28,7 @@ export default function BillingScreen() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <Header back title="Plan and billing" subtitle={me?.company?.name} />
       <ScrollView contentContainerStyle={{ padding: 18, paddingTop: 2, gap: 14, paddingBottom: 40 }}>
-        {!owner ? <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: colors.surface2, padding: 12, borderRadius: 12 }}><Ionicons name="lock-closed" size={16} color={colors.textDim} /><Text style={{ color: colors.textDim, flex: 1 }}>Only the company owner can change the plan or the card.</Text></View> : null}
+        {!owner ? <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: colors.surface2, padding: 12, borderRadius: 7 }}><Ionicons name="lock-closed" size={16} color={colors.textDim} /><Text style={{ color: colors.textDim, flex: 1 }}>Only the company owner can change the plan or the card.</Text></View> : null}
         <Card style={{ gap: 12 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <View><Text style={{ color: colors.textDim }}>Current plan</Text><Text style={{ fontSize: 24, fontWeight: '900', color: colors.text }}>{cur.name}</Text></View>
@@ -66,7 +66,7 @@ export default function BillingScreen() {
         <Card style={{ gap: 10 }}>
           <Text style={ui.h2}>Payment card</Text>
           {owner ? data.cards.map((c) => (
-            <Pressable key={c.last4} disabled={busy} onPress={() => post({ card: c.last4 }, `${c.brand} ending ${c.last4} is on file`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 12, borderWidth: 2, borderColor: data.card?.last4 === c.last4 ? colors.accent : colors.border }}>
+            <Pressable key={c.last4} disabled={busy} onPress={() => post({ card: c.last4 }, `${c.brand} ending ${c.last4} is on file`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 7, borderWidth: 2, borderColor: data.card?.last4 === c.last4 ? colors.accent : colors.border }}>
               <Ionicons name="card" size={20} color={colors.accent} />
               <Text style={{ flex: 1, fontWeight: '700', color: colors.text }}>{c.brand} ending {c.last4}</Text>
               {data.card?.last4 === c.last4 ? <Ionicons name="checkmark-circle" size={20} color={colors.accent} /> : null}

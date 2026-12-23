@@ -7,6 +7,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { SignInScreen } from '../components/SignIn';
 import { SessionProvider, useSession } from '../lib/session';
 import { colors } from '../lib/theme';
+import { Image as RNImage } from 'react-native';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -15,9 +16,7 @@ function Welcome() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 20, paddingTop: insets.top + 24, gap: 18, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
       <View style={{ gap: 6 }}>
-        <View style={{ width: 52, height: 52, borderRadius: 14, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: '#fff', fontSize: 26, fontWeight: '900' }}>L</Text>
-        </View>
+        <RNImage source={require('../../assets/logo.png')} style={{ width: 56, height: 56, borderRadius: 14 }} accessibilityLabel="Ledgerline logo" />
         <Text style={{ fontSize: 30, fontWeight: '900', color: colors.text, letterSpacing: -0.6, marginTop: 10 }}>Ledgerline</Text>
         <Text style={{ fontSize: 16, color: colors.textDim }}>The back office for your small business, in your pocket.</Text>
       </View>
@@ -64,6 +63,6 @@ export default function RootLayout() {
 
 const styles = StyleSheet.create({
   toastWrap: { position: 'absolute', left: 0, right: 0, bottom: 110, alignItems: 'center', paddingHorizontal: 24 },
-  toast: { backgroundColor: colors.ink, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 11, maxWidth: 420 },
+  toast: { backgroundColor: colors.ink, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 11, maxWidth: 420 },
   toastText: { color: '#fff', fontSize: 14, fontWeight: '600', textAlign: 'center' },
 });

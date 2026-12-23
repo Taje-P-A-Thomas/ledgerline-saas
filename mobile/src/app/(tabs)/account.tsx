@@ -47,7 +47,7 @@ export default function Account() {
 
         <Pressable onPress={() => router.push('/billing')}>
           <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="card" size={20} color={colors.accent} /></View>
+            <View style={{ width: 42, height: 42, borderRadius: 7, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="card" size={20} color={colors.accent} /></View>
             <View style={{ flex: 1 }}>
               <Text style={{ fontWeight: '800', color: colors.text }}>Plan and billing</Text>
               <Text style={{ color: colors.textDim, fontSize: 13 }}>{me.plan?.name} plan · {me.plan?.seats} seats</Text>

@@ -41,7 +41,7 @@ export default function Team() {
             <Field label="Email" value={f.email} onChangeText={(email) => setF({ ...f, email })} autoCapitalize="none" keyboardType="email-address" />
             <View style={{ flexDirection: 'row', gap: 8 }}>
               {roles.map((r) => (
-                <Pressable key={r} onPress={() => setF({ ...f, role: r })} style={{ flex: 1, paddingVertical: 10, borderRadius: 12, alignItems: 'center', borderWidth: 2, borderColor: f.role === r ? colors.accent : colors.border, backgroundColor: f.role === r ? colors.accentSoft : colors.surface }}>
+                <Pressable key={r} onPress={() => setF({ ...f, role: r })} style={{ flex: 1, paddingVertical: 10, borderRadius: 7, alignItems: 'center', borderWidth: 2, borderColor: f.role === r ? colors.accent : colors.border, backgroundColor: f.role === r ? colors.accentSoft : colors.surface }}>
                   <Text style={{ fontWeight: '700', color: f.role === r ? colors.accentDark : colors.text, textTransform: 'capitalize' }}>{r}</Text>
                 </Pressable>
               ))}
@@ -77,7 +77,7 @@ export default function Team() {
                   <View style={{ paddingHorizontal: 14, paddingBottom: 14, gap: 10 }}>
                     <View style={{ flexDirection: 'row', gap: 8 }}>
                       {roles.map((r) => (
-                        <Pressable key={r} disabled={busy || r === m.role} onPress={() => run(() => api(`/api/team/${m.id}`, { method: 'PATCH', body: { role: r } }), `${m.name} is now ${r === 'admin' ? 'an' : 'a'} ${r}`)} style={{ flex: 1, paddingVertical: 9, borderRadius: 10, alignItems: 'center', backgroundColor: r === m.role ? colors.accent : colors.surface2 }}>
+                        <Pressable key={r} disabled={busy || r === m.role} onPress={() => run(() => api(`/api/team/${m.id}`, { method: 'PATCH', body: { role: r } }), `${m.name} is now ${r === 'admin' ? 'an' : 'a'} ${r}`)} style={{ flex: 1, paddingVertical: 9, borderRadius: 6, alignItems: 'center', backgroundColor: r === m.role ? colors.accent : colors.surface2 }}>
                           <Text style={{ fontWeight: '700', color: r === m.role ? '#fff' : colors.text, textTransform: 'capitalize' }}>{r}</Text>
                         </Pressable>
                       ))}
