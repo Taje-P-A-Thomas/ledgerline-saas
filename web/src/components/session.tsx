@@ -12,9 +12,21 @@ export type Me = {
   role: Role | null;
   plan: { name: string; seats: number; invoices: number | null; activity: boolean } | null;
 };
-type Session = { me: Me | null; ready: boolean; refresh: () => Promise<void>; demo: (role: string) => Promise<void>; logout: () => Promise<void> };
+type Session = {
+  me: Me | null;
+  ready: boolean;
+  refresh: () => Promise<void>;
+  demo: (role: string) => Promise<void>;
+  logout: () => Promise<void>;
+};
 
-const Ctx = createContext<Session>({ me: null, ready: false, refresh: async () => {}, demo: async () => {}, logout: async () => {} });
+const Ctx = createContext<Session>({
+  me: null,
+  ready: false,
+  refresh: async () => {},
+  demo: async () => {},
+  logout: async () => {},
+});
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
@@ -23,11 +35,26 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     try {
       const d = await api<Me & { user: Me["user"] | null }>("/api/me");
       setMe(d.user ? d : null);
-    } catch { setMe(null); } finally { setReady(true); }
+    } catch {
+      setMe(null);
+    } finally {
+      setReady(true);
+    }
   }, []);
-  useEffect(() => { refresh(); }, [refresh]);
-  const demo = useCallback(async (role: string) => { await api("/api/auth/demo", { body: { role } }); await refresh(); }, [refresh]);
-  const logout = useCallback(async () => { await api("/api/auth/logout", { method: "POST" }); setMe(null); }, []);
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+  const demo = useCallback(
+    async (role: string) => {
+      await api("/api/auth/demo", { body: { role } });
+      await refresh();
+    },
+    [refresh],
+  );
+  const logout = useCallback(async () => {
+    await api("/api/auth/logout", { method: "POST" });
+    setMe(null);
+  }, []);
   return <Ctx.Provider value={{ me, ready, refresh, demo, logout }}>{children}</Ctx.Provider>;
 }
 

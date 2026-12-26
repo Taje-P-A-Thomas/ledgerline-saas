@@ -47,23 +47,32 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     })();
   }, [refresh]);
 
-  const finish = useCallback(async (token: string) => {
-    await saveToken(token);
-    const d = await api<Me & { user: Me['user'] | null }>('/api/me');
-    setMe(d.user ? d : null);
-    setEpoch((e) => e + 1);
-    if (d.user) say(`Signed in as ${d.user.name.split(' ')[0]}`);
-  }, [say]);
+  const finish = useCallback(
+    async (token: string) => {
+      await saveToken(token);
+      const d = await api<Me & { user: Me['user'] | null }>('/api/me');
+      setMe(d.user ? d : null);
+      setEpoch((e) => e + 1);
+      if (d.user) say(`Signed in as ${d.user.name.split(' ')[0]}`);
+    },
+    [say],
+  );
 
-  const demo = useCallback(async (role: string) => {
-    const { token } = await api<{ token: string }>('/api/auth/demo', { body: { role } });
-    await finish(token);
-  }, [finish]);
+  const demo = useCallback(
+    async (role: string) => {
+      const { token } = await api<{ token: string }>('/api/auth/demo', { body: { role } });
+      await finish(token);
+    },
+    [finish],
+  );
 
-  const login = useCallback(async (email: string, password: string) => {
-    const { token } = await api<{ token: string }>('/api/auth/login', { body: { email, password } });
-    await finish(token);
-  }, [finish]);
+  const login = useCallback(
+    async (email: string, password: string) => {
+      const { token } = await api<{ token: string }>('/api/auth/login', { body: { email, password } });
+      await finish(token);
+    },
+    [finish],
+  );
 
   const logout = useCallback(async () => {
     await saveToken(null);
@@ -71,15 +80,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     say('Signed out');
   }, [say]);
 
-  const switchCompany = useCallback(async (id: number) => {
-    await api('/api/companies', { method: 'PATCH', body: { companyId: id } });
-    await refresh();
-    setEpoch((e) => e + 1);
-  }, [refresh]);
+  const switchCompany = useCallback(
+    async (id: number) => {
+      await api('/api/companies', { method: 'PATCH', body: { companyId: id } });
+      await refresh();
+      setEpoch((e) => e + 1);
+    },
+    [refresh],
+  );
 
   const bump = useCallback(() => setEpoch((e) => e + 1), []);
 
-  return <SessionCtx.Provider value={{ ready, me, epoch, demo, login, logout, refresh, switchCompany, bump, toast, say }}>{children}</SessionCtx.Provider>;
+  return (
+    <SessionCtx.Provider value={{ ready, me, epoch, demo, login, logout, refresh, switchCompany, bump, toast, say }}>
+      {children}
+    </SessionCtx.Provider>
+  );
 }
 
 export function useSession() {

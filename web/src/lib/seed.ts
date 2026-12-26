@@ -91,7 +91,7 @@ export const SCHEMA = [
 /** Small deterministic random so the sample data is the same every time. */
 function rng(seed: number) {
   let s = seed;
-  return () => ((s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296);
+  return () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
 }
 
 const day = (offset: number) => {
@@ -105,64 +105,142 @@ const day = (offset: number) => {
 async function insertMany(run: Runner, table: string, cols: string[], rows: unknown[][]) {
   if (!rows.length) return;
   const params: unknown[] = [];
-  const values = rows.map((r) => `(${r.map((v) => { params.push(v); return `$${params.length}`; }).join(",")})`);
+  const values = rows.map(
+    (r) =>
+      `(${r
+        .map((v) => {
+          params.push(v);
+          return `$${params.length}`;
+        })
+        .join(",")})`,
+  );
   await run(`INSERT INTO ${table} (${cols.join(",")}) VALUES ${values.join(",")}`, params);
 }
 
 type Biz = {
-  id: number; customers: string[]; products: [string, number][]; vendors: [string, string, number][];
-  perMonth: number; creators: number[];
+  id: number;
+  customers: string[];
+  products: [string, number][];
+  vendors: [string, string, number][];
+  perMonth: number;
+  creators: number[];
 };
 
 export async function seed(run: Runner) {
   const pw = hashPassword("demo1234");
-  await insertMany(run, "companies", ["id", "name", "industry", "city", "color", "plan", "card_brand", "card_last4", "renews_on", "created_at"], [
-    [1, "Blue Mahoe Coffee", "Cafe and roastery", "Kingston", "#B45309", "growth", "Visa", "4242", day(11), day(-200)],
-    [2, "Mahoe Events", "Catering", "Kingston", "#DB2777", "starter", null, null, null, day(-90)],
-    [3, "Kingston Fix-It", "Home repairs", "Kingston", "#0369A1", "starter", null, null, null, day(-150)],
-  ]);
-  await insertMany(run, "users", ["id", "name", "email", "password_hash", "color", "active_company_id", "created_at"], [
-    [1, "Alicia Brown", "owner@ledgerline.demo", pw, "#7C3AED", 1, day(-200)],
-    [2, "Tasha Green", "admin@ledgerline.demo", pw, "#0F766E", 1, day(-180)],
-    [3, "Andre Lewis", "member@ledgerline.demo", pw, "#1D4ED8", 1, day(-160)],
-    [4, "Grace Clarke", "viewer@ledgerline.demo", pw, "#BE185D", 1, day(-120)],
-    [5, "Kemar Reid", "kemar@kingstonfixit.demo", pw, "#C2410C", 3, day(-150)],
-    [6, "Shanice Hall", "shanice@bluemahoe.demo", pw, "#15803D", 1, day(-3)],
-    [7, "Dwight Morgan", "dwight@kingstonfixit.demo", pw, "#0369A1", 3, day(-140)],
-  ]);
-  await insertMany(run, "memberships", ["company_id", "user_id", "role", "status", "title", "created_at"], [
-    [1, 1, "owner", "active", "Founder", day(-200)],
-    [1, 2, "admin", "active", "Operations manager", day(-180)],
-    [1, 3, "member", "active", "Barista lead", day(-160)],
-    [1, 4, "viewer", "active", "Accountant", day(-120)],
-    [1, 6, "member", "invited", "Weekend supervisor", day(-3)],
-    [2, 1, "owner", "active", "Founder", day(-90)],
-    [3, 5, "owner", "active", "Owner", day(-150)],
-    [3, 7, "member", "active", "Technician", day(-140)],
-  ]);
+  await insertMany(
+    run,
+    "companies",
+    ["id", "name", "industry", "city", "color", "plan", "card_brand", "card_last4", "renews_on", "created_at"],
+    [
+      [
+        1,
+        "Blue Mahoe Coffee",
+        "Cafe and roastery",
+        "Kingston",
+        "#B45309",
+        "growth",
+        "Visa",
+        "4242",
+        day(11),
+        day(-200),
+      ],
+      [2, "Mahoe Events", "Catering", "Kingston", "#DB2777", "starter", null, null, null, day(-90)],
+      [3, "Kingston Fix-It", "Home repairs", "Kingston", "#0369A1", "starter", null, null, null, day(-150)],
+    ],
+  );
+  await insertMany(
+    run,
+    "users",
+    ["id", "name", "email", "password_hash", "color", "active_company_id", "created_at"],
+    [
+      [1, "Alicia Brown", "owner@ledgerline.demo", pw, "#7C3AED", 1, day(-200)],
+      [2, "Tasha Green", "admin@ledgerline.demo", pw, "#0F766E", 1, day(-180)],
+      [3, "Andre Lewis", "member@ledgerline.demo", pw, "#1D4ED8", 1, day(-160)],
+      [4, "Grace Clarke", "viewer@ledgerline.demo", pw, "#BE185D", 1, day(-120)],
+      [5, "Kemar Reid", "kemar@kingstonfixit.demo", pw, "#C2410C", 3, day(-150)],
+      [6, "Shanice Hall", "shanice@bluemahoe.demo", pw, "#15803D", 1, day(-3)],
+      [7, "Dwight Morgan", "dwight@kingstonfixit.demo", pw, "#0369A1", 3, day(-140)],
+    ],
+  );
+  await insertMany(
+    run,
+    "memberships",
+    ["company_id", "user_id", "role", "status", "title", "created_at"],
+    [
+      [1, 1, "owner", "active", "Founder", day(-200)],
+      [1, 2, "admin", "active", "Operations manager", day(-180)],
+      [1, 3, "member", "active", "Barista lead", day(-160)],
+      [1, 4, "viewer", "active", "Accountant", day(-120)],
+      [1, 6, "member", "invited", "Weekend supervisor", day(-3)],
+      [2, 1, "owner", "active", "Founder", day(-90)],
+      [3, 5, "owner", "active", "Owner", day(-150)],
+      [3, 7, "member", "active", "Technician", day(-140)],
+    ],
+  );
 
   const businesses: Biz[] = [
     {
       id: 1,
-      customers: ["Hope Road Offices", "Liguanea Dental Group", "Sunrise Yoga Studio", "Harbourview Hotel", "Papine Book Club", "Barbican Co-working", "Red Hills Primary PTA", "Constant Spring Gym"],
-      products: [["Office coffee service (month)", 85000], ["Event coffee bar", 120000], ["Whole beans 5 lb", 14000], ["Pastry platter", 12000], ["Barista training session", 35000]],
-      vendors: [["Rent", "Mona Plaza Properties", 150000], ["Supplies", "Blue Mountain Growers", 110000], ["Payroll", "Staff wages", 360000], ["Utilities", "Island Power and Water", 35000], ["Marketing", "Kingston Radio Ads", 25000], ["Equipment", "Espresso Parts Ltd", 18000]],
+      customers: [
+        "Hope Road Offices",
+        "Liguanea Dental Group",
+        "Sunrise Yoga Studio",
+        "Harbourview Hotel",
+        "Papine Book Club",
+        "Barbican Co-working",
+        "Red Hills Primary PTA",
+        "Constant Spring Gym",
+      ],
+      products: [
+        ["Office coffee service (month)", 85000],
+        ["Event coffee bar", 120000],
+        ["Whole beans 5 lb", 14000],
+        ["Pastry platter", 12000],
+        ["Barista training session", 35000],
+      ],
+      vendors: [
+        ["Rent", "Mona Plaza Properties", 150000],
+        ["Supplies", "Blue Mountain Growers", 110000],
+        ["Payroll", "Staff wages", 360000],
+        ["Utilities", "Island Power and Water", 35000],
+        ["Marketing", "Kingston Radio Ads", 25000],
+        ["Equipment", "Espresso Parts Ltd", 18000],
+      ],
       perMonth: 16,
       creators: [1, 2, 3],
     },
     {
       id: 2,
       customers: ["Morrison Wedding", "St Andrew Rotary Lunch", "Cherry Gardens Church"],
-      products: [["Buffet for 50", 175000], ["Finger food platter", 32000], ["Dessert table", 45000]],
-      vendors: [["Supplies", "Coronation Market", 60000], ["Equipment", "Party Rentals JA", 25000], ["Marketing", "Wedding fair stand", 15000]],
+      products: [
+        ["Buffet for 50", 175000],
+        ["Finger food platter", 32000],
+        ["Dessert table", 45000],
+      ],
+      vendors: [
+        ["Supplies", "Coronation Market", 60000],
+        ["Equipment", "Party Rentals JA", 25000],
+        ["Marketing", "Wedding fair stand", 15000],
+      ],
       perMonth: 3,
       creators: [1],
     },
     {
       id: 3,
       customers: ["Patricia Henry", "Norbrook Apartments", "Michael Thompson", "Allman Town Clinic", "Grant Family"],
-      products: [["Plumbing call-out", 8500], ["Water heater install", 48000], ["Electrical repair", 15000], ["Door and lock fix", 9500], ["Monthly maintenance", 30000]],
-      vendors: [["Supplies", "Hardware and Lumber", 60000], ["Equipment", "Tool rental", 12000], ["Utilities", "Fuel for van", 25000]],
+      products: [
+        ["Plumbing call-out", 8500],
+        ["Water heater install", 48000],
+        ["Electrical repair", 15000],
+        ["Door and lock fix", 9500],
+        ["Monthly maintenance", 30000],
+      ],
+      vendors: [
+        ["Supplies", "Hardware and Lumber", 60000],
+        ["Equipment", "Tool rental", 12000],
+        ["Utilities", "Fuel for van", 25000],
+      ],
       perMonth: 8,
       creators: [5, 7],
     },
@@ -177,8 +255,18 @@ export async function seed(run: Runner) {
   for (const b of businesses) {
     const ids: number[] = [];
     for (const name of b.customers) {
-      const slug = name.toLowerCase().replace(/[^a-z]+/g, ".").replace(/^\.|\.$/g, "");
-      customerRows.push([custId, b.id, name, `${slug}@example.com`, `876-${String(300 + Math.floor(r() * 600))}-${String(1000 + Math.floor(r() * 8999))}`, day(-190)]);
+      const slug = name
+        .toLowerCase()
+        .replace(/[^a-z]+/g, ".")
+        .replace(/^\.|\.$/g, "");
+      customerRows.push([
+        custId,
+        b.id,
+        name,
+        `${slug}@example.com`,
+        `876-${String(300 + Math.floor(r() * 600))}-${String(1000 + Math.floor(r() * 8999))}`,
+        day(-190),
+      ]);
       ids.push(custId++);
     }
     // six months of invoices, spread across the days
@@ -188,7 +276,10 @@ export async function seed(run: Runner) {
       const [desc, price] = b.products[Math.floor(r() * b.products.length)];
       const qty = price > 40000 ? 1 : 1 + Math.floor(r() * 3);
       const items = [{ desc, qty, price }];
-      if (r() > 0.6) { const [d2, p2] = b.products[Math.floor(r() * b.products.length)]; if (d2 !== desc) items.push({ desc: d2, qty: 1, price: p2 }); }
+      if (r() > 0.6) {
+        const [d2, p2] = b.products[Math.floor(r() * b.products.length)];
+        if (d2 !== desc) items.push({ desc: d2, qty: 1, price: p2 });
+      }
       const total = items.reduce((s, it) => s + it.qty * it.price, 0);
       const due = issuedOffset + 14;
       const roll = r();
@@ -196,7 +287,20 @@ export async function seed(run: Runner) {
       if (issuedOffset >= -30) status = roll < 0.5 ? "paid" : roll < 0.85 || issuedOffset < -7 ? "sent" : "draft";
       else if (due > -45 && roll < 0.06) status = "sent"; // a few left overdue
       const paid = status === "paid" ? day(Math.min(-1, issuedOffset + 2 + Math.floor(r() * 12))) : null;
-      invoiceRows.push([invId++, b.id, i + 1, ids[Math.floor(r() * ids.length)], JSON.stringify(items), total, status, day(issuedOffset), day(due), paid, b.creators[Math.floor(r() * b.creators.length)], day(issuedOffset)]);
+      invoiceRows.push([
+        invId++,
+        b.id,
+        i + 1,
+        ids[Math.floor(r() * ids.length)],
+        JSON.stringify(items),
+        total,
+        status,
+        day(issuedOffset),
+        day(due),
+        paid,
+        b.creators[Math.floor(r() * b.creators.length)],
+        day(issuedOffset),
+      ]);
     });
     for (let m = 5; m >= 0; m--) {
       for (const [category, vendor, base] of b.vendors) {
@@ -211,22 +315,50 @@ export async function seed(run: Runner) {
     }
   }
   await insertMany(run, "customers", ["id", "company_id", "name", "email", "phone", "created_at"], customerRows);
-  await insertMany(run, "invoices", ["id", "company_id", "number", "customer_id", "items", "total", "status", "issued_on", "due_on", "paid_on", "created_by", "created_at"], invoiceRows);
-  await insertMany(run, "expenses", ["company_id", "category", "vendor", "amount", "spent_on", "created_by"], expenseRows);
+  await insertMany(
+    run,
+    "invoices",
+    [
+      "id",
+      "company_id",
+      "number",
+      "customer_id",
+      "items",
+      "total",
+      "status",
+      "issued_on",
+      "due_on",
+      "paid_on",
+      "created_by",
+      "created_at",
+    ],
+    invoiceRows,
+  );
+  await insertMany(
+    run,
+    "expenses",
+    ["company_id", "category", "vendor", "amount", "spent_on", "created_by"],
+    expenseRows,
+  );
 
   const bills: unknown[][] = [];
   for (let m = 5; m >= 0; m--) bills.push([1, "growth", 4900, "Growth plan, monthly", "4242", day(-(m * 30) - 19)]);
   await insertMany(run, "billing", ["company_id", "plan", "amount", "note", "card_last4", "created_at"], bills);
 
-  await insertMany(run, "activity", ["company_id", "user_id", "action", "created_at"], [
-    [1, 1, "Upgraded the plan from Starter to Growth", day(-170)],
-    [1, 2, "Invited Grace Clarke as viewer", day(-121)],
-    [1, 3, "Created invoice INV-0094", day(-9)],
-    [1, 2, "Invited Shanice Hall as member", day(-3)],
-    [1, 1, "Marked invoice INV-0090 as paid", day(-2)],
-    [3, 5, "Created the company", day(-150)],
-    [2, 1, "Created the company", day(-90)],
-  ]);
+  await insertMany(
+    run,
+    "activity",
+    ["company_id", "user_id", "action", "created_at"],
+    [
+      [1, 1, "Upgraded the plan from Starter to Growth", day(-170)],
+      [1, 2, "Invited Grace Clarke as viewer", day(-121)],
+      [1, 3, "Created invoice INV-0094", day(-9)],
+      [1, 2, "Invited Shanice Hall as member", day(-3)],
+      [1, 1, "Marked invoice INV-0090 as paid", day(-2)],
+      [3, 5, "Created the company", day(-150)],
+      [2, 1, "Created the company", day(-90)],
+    ],
+  );
 
   for (const t of ["companies", "users", "customers", "invoices"]) {
     await run(`SELECT setval(pg_get_serial_sequence('${t}', 'id'), (SELECT MAX(id) FROM ${t}))`);

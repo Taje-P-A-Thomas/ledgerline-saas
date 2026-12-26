@@ -14,11 +14,23 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 function Welcome() {
   const insets = useSafeAreaInsets();
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 20, paddingTop: insets.top + 24, gap: 18, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      style={{ flex: 1, backgroundColor: colors.bg }}
+      contentContainerStyle={{ padding: 20, paddingTop: insets.top + 24, gap: 18, paddingBottom: 40 }}
+      keyboardShouldPersistTaps="handled"
+    >
       <View style={{ gap: 6 }}>
-        <RNImage source={require('../../assets/logo.png')} style={{ width: 56, height: 56, borderRadius: 14 }} accessibilityLabel="Ledgerline logo" />
-        <Text style={{ fontSize: 30, fontWeight: '900', color: colors.text, letterSpacing: -0.6, marginTop: 10 }}>Ledgerline</Text>
-        <Text style={{ fontSize: 16, color: colors.textDim }}>The back office for your small business, in your pocket.</Text>
+        <RNImage
+          source={require('../../assets/logo.png')}
+          style={{ width: 56, height: 56, borderRadius: 14 }}
+          accessibilityLabel="Ledgerline logo"
+        />
+        <Text style={{ fontSize: 30, fontWeight: '900', color: colors.text, letterSpacing: -0.6, marginTop: 10 }}>
+          Ledgerline
+        </Text>
+        <Text style={{ fontSize: 16, color: colors.textDim }}>
+          The back office for your small business, in your pocket.
+        </Text>
       </View>
       <SignInScreen />
     </ScrollView>
@@ -27,12 +39,25 @@ function Welcome() {
 
 function Gate() {
   const { ready, me, toast } = useSession();
-  useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
-  if (!ready) return <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator accessibilityLabel="Loading" color={colors.accent} /></View>;
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync().catch(() => {});
+  }, [ready]);
+  if (!ready)
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator accessibilityLabel="Loading" color={colors.accent} />
+      </View>
+    );
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       {me ? (
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'slide_from_right' }}>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.bg },
+            animation: 'slide_from_right',
+          }}
+        >
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="invoice/[id]" />
           <Stack.Screen name="invoice/new" />
@@ -40,10 +65,16 @@ function Gate() {
           <Stack.Screen name="customers" />
           <Stack.Screen name="billing" />
         </Stack>
-      ) : <Welcome />}
+      ) : (
+        <Welcome />
+      )}
       {toast ? (
         <View pointerEvents="none" style={styles.toastWrap}>
-          <View style={styles.toast}><Text style={styles.toastText} numberOfLines={2}>{toast}</Text></View>
+          <View style={styles.toast}>
+            <Text style={styles.toastText} numberOfLines={2}>
+              {toast}
+            </Text>
+          </View>
         </View>
       ) : null}
     </View>

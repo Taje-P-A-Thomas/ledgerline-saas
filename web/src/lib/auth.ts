@@ -4,7 +4,18 @@ import { readToken, signToken } from "./password";
 
 export type Role = "owner" | "admin" | "member" | "viewer";
 export type User = { id: number; name: string; email: string; color: string; active_company_id: number | null };
-export type Company = { id: number; name: string; industry: string; city: string; color: string; plan: PlanId; card_brand: string | null; card_last4: string | null; renews_on: string | null; created_at: string };
+export type Company = {
+  id: number;
+  name: string;
+  industry: string;
+  city: string;
+  color: string;
+  plan: PlanId;
+  card_brand: string | null;
+  card_last4: string | null;
+  renews_on: string | null;
+  created_at: string;
+};
 export type PlanId = "starter" | "growth" | "scale";
 export type Ctx = { user: User; company: Company; role: Role };
 
@@ -26,7 +37,12 @@ export async function currentUser(req?: Request): Promise<User | null> {
 }
 
 export class HttpError extends Error {
-  constructor(public status: number, message: string) { super(message); }
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
 }
 
 /**
@@ -39,7 +55,8 @@ export async function requireCtx(req: Request, min: Role = "viewer"): Promise<Ct
   const rows = await q<Company & { role: Role }>(
     `SELECT c.*, m.role FROM memberships m JOIN companies c ON c.id = m.company_id
      WHERE m.user_id = $1 AND m.status = 'active' ORDER BY (c.id = $2) DESC, m.created_at LIMIT 1`,
-    [user.id, user.active_company_id ?? 0]);
+    [user.id, user.active_company_id ?? 0],
+  );
   const row = rows[0];
   if (!row) throw new HttpError(403, "You're not part of a company yet.");
   const { role, ...company } = row;
@@ -56,7 +73,11 @@ function roleMessage(min: Role) {
 export const atLeast = (role: Role, min: Role) => RANK[role] >= RANK[min];
 
 export async function log(ctx: Ctx, action: string) {
-  await q("INSERT INTO activity (company_id, user_id, action) VALUES ($1,$2,$3)", [ctx.company.id, ctx.user.id, action]);
+  await q("INSERT INTO activity (company_id, user_id, action) VALUES ($1,$2,$3)", [
+    ctx.company.id,
+    ctx.user.id,
+    action,
+  ]);
 }
 
 /** Wrap a route handler so thrown HttpErrors become clean JSON errors. */

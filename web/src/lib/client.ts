@@ -24,7 +24,10 @@ export function useApi<T>(path: string | null, opts: { poll?: number } = {}) {
     if (!path) return;
     try {
       const d = await api<T>(path);
-      if (alive.current) { setData(d); setError(""); }
+      if (alive.current) {
+        setData(d);
+        setError("");
+      }
     } catch (e) {
       if (alive.current) setError(e instanceof Error ? e.message : "Couldn't load this.");
     } finally {
@@ -35,9 +38,15 @@ export function useApi<T>(path: string | null, opts: { poll?: number } = {}) {
     alive.current = true;
     setLoading(!!path);
     load();
-    if (!opts.poll) return () => { alive.current = false; };
+    if (!opts.poll)
+      return () => {
+        alive.current = false;
+      };
     const t = setInterval(load, opts.poll);
-    return () => { alive.current = false; clearInterval(t); };
+    return () => {
+      alive.current = false;
+      clearInterval(t);
+    };
   }, [load, opts.poll, path]);
   return { data, error, loading, reload: load, setData };
 }
@@ -54,7 +63,17 @@ export const ago = (iso: string) => {
 
 export const short = (n: number) => {
   const a = Math.abs(n);
-  const s = a >= 1_000_000 ? (a / 1_000_000).toFixed(a >= 10_000_000 ? 1 : 2).replace(/\.?0+$/, "") + "m" : a >= 1000 ? Math.round(a / 1000) + "k" : String(Math.round(a));
+  const s =
+    a >= 1_000_000
+      ? (a / 1_000_000).toFixed(a >= 10_000_000 ? 1 : 2).replace(/\.?0+$/, "") + "m"
+      : a >= 1000
+        ? Math.round(a / 1000) + "k"
+        : String(Math.round(a));
   return (n < 0 ? "-J$" : "J$") + s;
 };
-export const date = (iso: string) => new Date(iso.length === 10 ? iso + "T12:00:00" : iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+export const date = (iso: string) =>
+  new Date(iso.length === 10 ? iso + "T12:00:00" : iso).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
