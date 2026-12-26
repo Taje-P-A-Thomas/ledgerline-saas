@@ -5,6 +5,10 @@ import Link from "next/link";
 import { DemoButtons } from "@/components/DemoButtons";
 import { Logo } from "@/components/Logo";
 import { useSession } from "@/components/session";
+import { useEffect, useState } from "react";
+import { short } from "@/lib/client";
+
+type Preview = { kpis: { revenue: number; outstanding: number; spent: number }; months: { month: string; revenue: number; expenses: number }[] };
 
 const PLANS = [
   { id: "starter", name: "Starter", price: "Free", blurb: "For getting started", features: ["Up to 3 team members", "10 invoices a month", "Customers and expenses"] },
@@ -23,6 +27,12 @@ const FEATURES = [
 
 export default function Home() {
   const { me } = useSession();
+  // The preview card shows the demo company's live figures, the same ones its dashboard shows.
+  const [pv, setPv] = useState<Preview | null>(null);
+  useEffect(() => {
+    fetch("/api/preview").then((r) => (r.ok ? r.json() : null)).then(setPv).catch(() => {});
+  }, []);
+  const max = Math.max(1, ...(pv?.months || []).flatMap((m) => [m.revenue, m.expenses]));
   return (
     <div>
       <header className="absolute inset-x-0 top-0 z-10">
@@ -64,15 +74,15 @@ export default function Home() {
                 <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">Growth plan</span>
               </div>
               <div className="grid grid-cols-3 gap-3">
-                {[["Paid this month", "J$1.04m"], ["Owed to you", "J$881k"], ["Spent", "J$700k"]].map(([k, v]) => (
-                  <div key={k} className="rounded-xl bg-slate-50 p-3"><p className="text-[11px] text-slate-500">{k}</p><p className="text-lg font-extrabold">{v}</p></div>
+                {([["Paid this month", pv?.kpis.revenue], ["Owed to you", pv?.kpis.outstanding], ["Spent this month", pv?.kpis.spent]] as [string, number | undefined][]).map(([k, v]) => (
+                  <div key={k} className="rounded-xl bg-slate-50 p-3"><p className="text-[11px] text-slate-600">{k}</p><p className="text-lg font-extrabold">{v === undefined ? <span className="inline-block h-6 w-16 animate-pulse rounded bg-slate-200" aria-label="Loading" /> : short(v)}</p></div>
                 ))}
               </div>
               <div className="mt-4 flex h-32 items-end gap-2">
-                {[62, 78, 66, 48, 58, 40].map((h, i) => (
-                  <div key={i} className="flex h-full flex-1 items-end gap-1">
-                    <div className="flex-1 rounded-t-md bg-brand-500" style={{ height: `${h}%` }} />
-                    <div className="flex-1 rounded-t-md bg-slate-200" style={{ height: `${h * 0.55}%` }} />
+                {(pv?.months || Array.from({ length: 6 }, (_, i) => ({ month: String(i), revenue: 0, expenses: 0 }))).map((m) => (
+                  <div key={m.month} className="flex h-full flex-1 items-end gap-1" title={pv ? `${m.month}: paid in ${short(m.revenue)}, spent ${short(m.expenses)}` : undefined}>
+                    <div className="flex-1 rounded-t-md bg-brand-500" style={{ height: `${(m.revenue / max) * 100}%` }} />
+                    <div className="flex-1 rounded-t-md bg-slate-300" style={{ height: `${(m.expenses / max) * 100}%` }} />
                   </div>
                 ))}
               </div>
