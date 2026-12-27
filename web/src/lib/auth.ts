@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { one, q } from "./db";
-import { readToken, signToken } from "./password";
+import { readToken, SessionSecretError, signToken } from "./password";
 
 export type Role = "owner" | "admin" | "member" | "viewer";
 export type User = { id: number; name: string; email: string; color: string; active_company_id: number | null };
@@ -87,6 +87,10 @@ export function handle<A extends unknown[]>(fn: (...args: A) => Promise<Response
       return await fn(...args);
     } catch (e) {
       if (e instanceof HttpError) return Response.json({ error: e.message }, { status: e.status });
+      if (e instanceof SessionSecretError) {
+        console.error(e.message);
+        return Response.json({ error: e.publicMessage }, { status: 503 });
+      }
       console.error(e);
       return Response.json({ error: "Something went wrong on our side. Try again." }, { status: 500 });
     }

@@ -117,4 +117,26 @@ describe("API routes", () => {
     assert.deepEqual(Object.keys(body.kpis).sort(), ["outstanding", "revenue", "spent"]);
     assert.equal(body.months.length, 6);
   });
+
+  it("turns sign-in off (503, no cookie) on a deployed server with no SESSION_SECRET", async () => {
+    const saved = { VERCEL: process.env.VERCEL, SESSION_SECRET: process.env.SESSION_SECRET };
+    process.env.VERCEL = "1";
+    delete process.env.SESSION_SECRET;
+    try {
+      const res = await demo(json({ role: "owner" }));
+      assert.equal(res.status, 503);
+      assert.equal(res.headers.get("set-cookie"), null);
+      assert.doesNotMatch((await res.json()).error, /SESSION_SECRET/);
+      assert.equal(
+        (await customers.GET(get("/api/customers", owner))).status,
+        503,
+        "old tokens are not trusted either",
+      );
+    } finally {
+      for (const [k, v] of Object.entries(saved)) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+    }
+  });
 });
