@@ -5,6 +5,7 @@ import { Button, Card, ErrorBox, Header, Loading, styles as ui } from '../compon
 import { api } from '../lib/api';
 import { date, money, type Plan, type PlanId } from '../lib/data';
 import { useCompanyApi } from '../lib/hooks';
+import { openPaypalCheckout, useOnReturnToApp, usePaypal } from '../lib/paypal';
 import { useSession } from '../lib/session';
 import { colors } from '../lib/theme';
 
@@ -23,6 +24,12 @@ export default function BillingScreen() {
   const { data, error, loading, reload, setData } = useCompanyApi<Billing>('/api/billing');
   const [confirm, setConfirm] = useState<PlanId | null>(null);
   const [busy, setBusy] = useState(false);
+  const paypal = usePaypal();
+  // Coming back from the PayPal test checkout in the browser: show the new plan at once.
+  useOnReturnToApp(() => {
+    reload(true);
+    refresh();
+  });
   if (loading && !data) return <Loading />;
   if (error || !data) return <ErrorBox message={error ?? 'Error'} onRetry={() => reload()} />;
   const owner = me?.role === 'owner';
@@ -33,6 +40,17 @@ export default function BillingScreen() {
       setData(await api<Billing>('/api/billing', { body }));
       await refresh();
       say(done);
+      setConfirm(null);
+    } catch (e) {
+      say((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const payWithPaypal = async (plan: PlanId) => {
+    setBusy(true);
+    try {
+      await openPaypalCheckout(plan);
       setConfirm(null);
     } catch (e) {
       say((e as Error).message);
@@ -116,6 +134,21 @@ export default function BillingScreen() {
                         style={{ flex: 2 }}
                       />
                     </View>
+                    {paypal && p.price > 0 ? (
+                      <>
+                        <Button
+                          title="Pay with PayPal (test)"
+                          icon="logo-paypal"
+                          kind="ghost"
+                          onPress={() => payWithPaypal(id)}
+                          busy={busy}
+                        />
+                        <Text style={{ color: colors.textDim, fontSize: 13, lineHeight: 18 }}>
+                          PayPal sandbox test, no real money. Opens in your browser; this screen updates when you come
+                          back. {paypal.rateText}.
+                        </Text>
+                      </>
+                    ) : null}
                   </View>
                 ) : (
                   <Button

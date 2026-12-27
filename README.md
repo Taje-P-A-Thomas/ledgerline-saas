@@ -42,11 +42,34 @@ This is a portfolio concept. Companies, people and figures are made up, and no r
   - Admin: invites and manages the team and all records, but not billing.
   - Member: creates invoices, customers and expenses.
   - Viewer: sees everything, changes nothing (for an accountant).
-- **Subscription plans with mock billing:** Starter (free, 3 seats, 10 invoices a month), Growth (J$4,900, 10 seats, activity log, expense reports) and Scale (J$14,900, 50 seats). Seat and invoice limits are enforced, upgrades charge a demo card and appear in the billing history, and downgrades are blocked when the team is too big.
+- **Subscription plans with mock billing:** Starter (free, 3 seats, 10 invoices a month), Growth (J$4,900, 10 seats, activity log, expense reports) and Scale (J$14,900, 50 seats). Seat and invoice limits are enforced, upgrades charge a demo card (or PayPal's test sandbox, see below) and appear in the billing history, and downgrades are blocked when the team is too big.
 - **Dashboard:** money in, money out, what's owed, overdue invoices, a six-month chart and best customers.
 - **Invoices:** create with line items, save as draft or send, mark paid, print. Overdue is worked out from the due date.
 - **Customers and expenses:** with totals, categories and a 90-day breakdown.
 - **Activity log:** who did what, on paid plans.
+
+## Pay with PayPal (test sandbox)
+
+Next to the demo cards, the company owner can pay for a **Growth** or **Scale** upgrade with **PayPal's sandbox**. It is a test: no real money moves, and every PayPal screen in the app says so.
+
+- **Web:** on **Plan and billing**, pick a paid plan; the confirm window has **Or pay with PayPal (test sandbox)** under the demo-card button. No card on file is needed for PayPal.
+- **Phone app:** on **Plan and billing**, pick a paid plan and tap **Pay with PayPal (test)**. The app opens the web app's PayPal page for that upgrade in the browser, with a 30-minute link that can only pay for that plan, for that company, as its owner, and can't be used to sign in. Come back to the app and the plan updates by itself.
+- **Prices:** plan prices are in Jamaican dollars, but PayPal charges US dollars, so PayPal is charged at a fixed demo rate of **US$1 = J$155** (Growth J$4,900 = US$31.61, Scale J$14,900 = US$96.13). Billing history still shows the J$ price.
+- **Checked on the server:** before the plan changes, the server asks PayPal itself whether the PayPal order is `COMPLETED`, in USD, for exactly the plan's price. Each PayPal order id pays for one charge only (stored on the billing row, unique). This lives in `changePlan` in `web/src/lib/billing.ts`, after the same owner-only, tenant and seat checks as a demo-card upgrade; the PayPal pieces are in `web/src/lib/paypal.ts` and `web/src/lib/paypalVerify.ts`. If PayPal can't be reached, the plan stays as it is and the owner can tap **Check the PayPal payment again**.
+- **Who can pay:** only the owner, as for demo-card upgrades. Admins, members and viewers don't see the option and the API refuses them.
+- **Off by default:** without both settings below, no PayPal option shows anywhere and upgrades work exactly as before with the demo cards.
+
+| Setting | Where | What it is |
+|---|---|---|
+| `NEXT_PUBLIC_PAYPAL_CLIENT_ID` | web (Vercel) | Client ID of a PayPal **sandbox** app (public; it goes to the browser) |
+| `PAYPAL_CLIENT_SECRET` | web (Vercel), server only | Secret of the same sandbox app, used only to check payments with PayPal |
+| `PAYPAL_ENV` | web (Vercel) | Leave unset for the sandbox |
+
+The phone app needs no setting: it asks the web app (`GET /api/paypal`) whether PayPal is switched on.
+
+**To test it:** sign in as the owner (owner@ledgerline.demo). In the PayPal developer dashboard (developer.paypal.com), open **Testing tools > Sandbox accounts** and use the **Personal** (buyer) sandbox account's email and password in PayPal's window. The billing history then shows the new plan with the PayPal sandbox order id.
+
+**Database:** this adds one column, `billing.paypal_order_id` (with a unique index). Like the rest of the schema, it is added automatically when the server starts (`ALTER TABLE ... ADD COLUMN IF NOT EXISTS` in `web/src/lib/seed.ts`), so nothing has to be run by hand on Neon. Existing billing rows and the demo logins are unchanged.
 
 ## Data kept separate per company
 

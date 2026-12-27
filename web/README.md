@@ -37,7 +37,7 @@ This is a portfolio concept. Companies, people and figures are made up, and no r
   - Admin: invites and manages the team and all records, but not billing.
   - Member: creates invoices, customers and expenses.
   - Viewer: sees everything, changes nothing (for an accountant).
-- **Subscription plans with mock billing:** Starter (free, 3 seats, 10 invoices a month), Growth (J$4,900, 10 seats, activity log, expense reports) and Scale (J$14,900, 50 seats). Seat and invoice limits are enforced, upgrades charge a demo card and appear in the billing history, and downgrades are blocked when the team is too big.
+- **Subscription plans with mock billing:** Starter (free, 3 seats, 10 invoices a month), Growth (J$4,900, 10 seats, activity log, expense reports) and Scale (J$14,900, 50 seats). Seat and invoice limits are enforced, upgrades charge a demo card (or PayPal's test sandbox, see below) and appear in the billing history, and downgrades are blocked when the team is too big.
 - **Dashboard:** money in, money out, what's owed, overdue invoices, a six-month chart and best customers.
 - **Invoices:** create with line items, save as draft or send, mark paid, print. Overdue is worked out from the due date.
 - **Customers and expenses:** with totals, categories and a 90-day breakdown.
