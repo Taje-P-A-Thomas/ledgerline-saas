@@ -3,9 +3,11 @@ import { describe, it } from "node:test";
 import {
   checkPassword,
   hashPassword,
+  readPayToken,
   readToken,
   SessionSecretError,
   sessionSecret,
+  signPayToken,
   signToken,
 } from "../src/lib/password.ts";
 
@@ -54,6 +56,16 @@ describe("session tokens", () => {
 
   it("rejects payloads without a numeric user id", () => {
     assert.equal(readToken(signToken({ uid: "7", exp: future() })), null);
+  });
+});
+
+describe("pay-link tokens", () => {
+  it("name one company and plan for 30 minutes and are never a session", () => {
+    const t = signPayToken(7, 3, "scale");
+    assert.deepEqual(readPayToken(t), { uid: 7, companyId: 3, plan: "scale" });
+    assert.equal(readToken(t), null, "not a sign-in");
+    assert.equal(readPayToken(signToken({ uid: 7, exp: Date.now() + 1000 })), null, "a session is not a pay link");
+    assert.equal(readPayToken(signPayToken(7, 3, "scale", Date.now() - 31 * 60 * 1000)), null, "expired");
   });
 });
 

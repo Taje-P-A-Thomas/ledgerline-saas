@@ -86,6 +86,9 @@ export const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS expenses_company ON expenses (company_id, spent_on)`,
   `CREATE INDEX IF NOT EXISTS customers_company ON customers (company_id)`,
   `CREATE INDEX IF NOT EXISTS activity_company ON activity (company_id, created_at)`,
+  // Dec 2026: PayPal test checkout for plan upgrades. Each PayPal order id pays for one charge only.
+  `ALTER TABLE billing ADD COLUMN IF NOT EXISTS paypal_order_id TEXT`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS billing_paypal_order_id_key ON billing (paypal_order_id)`,
 ];
 
 /** Small deterministic random so the sample data is the same every time. */

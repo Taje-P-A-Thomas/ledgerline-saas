@@ -7,7 +7,7 @@ import { PLANS } from "./plans";
 // and are re-exported here so routes keep importing from "@/lib/biz".
 export { DEMO_CARDS, PLANS } from "./plans";
 export { activity, invite, listTeam, removeMember, setRole } from "./team";
-export { billing, changePlan, setCard } from "./billing";
+export { billing, changePlan, checkPlanChange, planUsdCents, setCard } from "./billing";
 
 export const EXPENSE_CATEGORIES = [
   "Rent",

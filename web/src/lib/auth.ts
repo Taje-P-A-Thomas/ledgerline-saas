@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { one, q } from "./db";
-import { readToken, SessionSecretError, signToken } from "./password";
+import { readPayToken, readToken, SessionSecretError, signToken } from "./password";
 
 export type Role = "owner" | "admin" | "member" | "viewer";
 export type User = { id: number; name: string; email: string; color: string; active_company_id: number | null };
@@ -61,6 +61,28 @@ export async function requireCtx(req: Request, min: Role = "viewer"): Promise<Ct
   if (!row) throw new HttpError(403, "You're not part of a company yet.");
   const { role, ...company } = row;
   if (RANK[role] < RANK[min]) throw new HttpError(403, roleMessage(min));
+  return { user, company: company as Company, role };
+}
+
+/**
+ * The tenant guard for a pay link (the phone app opens the web PayPal test checkout with one).
+ * The link names one company and one plan; its user must still be that company's owner.
+ */
+export async function payLinkCtx(token: string, plan: string): Promise<Ctx> {
+  const link = readPayToken(token);
+  if (!link || link.plan !== plan)
+    throw new HttpError(401, "This payment link has expired. Open it again from the app.");
+  const user = await one<User>("SELECT id, name, email, color, active_company_id FROM users WHERE id = $1", [link.uid]);
+  const row = user
+    ? await one<Company & { role: Role }>(
+        `SELECT c.*, m.role FROM memberships m JOIN companies c ON c.id = m.company_id
+         WHERE m.user_id = $1 AND m.company_id = $2 AND m.status = 'active'`,
+        [link.uid, link.companyId],
+      )
+    : null;
+  if (!user || !row) throw new HttpError(401, "This payment link has expired. Open it again from the app.");
+  const { role, ...company } = row;
+  if (role !== "owner") throw new HttpError(403, roleMessage("owner"));
   return { user, company: company as Company, role };
 }
 
