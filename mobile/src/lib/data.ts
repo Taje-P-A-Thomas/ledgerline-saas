@@ -54,8 +54,7 @@ export const EXPENSE_COLORS: Record<string, string> = {
 };
 export const EXPENSE_CATEGORIES = Object.keys(EXPENSE_COLORS);
 
-export const money = (n: number) =>
-  (n < 0 ? '-J$' : 'J$') + Math.abs(Math.round(Number(n) || 0)).toLocaleString('en-US');
+export const money = (n: number) => (n < 0 ? '-J$' : 'J$') + Math.abs(Math.round(Number(n) || 0)).toLocaleString();
 export function short(n: number) {
   const a = Math.abs(n);
   const s =
@@ -74,7 +73,10 @@ export const initials = (name: string) =>
     .map((p) => p[0]?.toUpperCase())
     .join('');
 export const date = (iso: string) =>
-  new Date(iso.length === 10 ? iso + 'T12:00:00' : iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  new Date(iso.length === 10 ? iso + 'T12:00:00' : iso).toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+  });
 export function ago(iso: string) {
   const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
   if (s < 60) return 'just now';
