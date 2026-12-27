@@ -10,6 +10,7 @@ const { POST: demo } = await import("../src/app/api/auth/demo/route.ts");
 const customers = await import("../src/app/api/customers/route.ts");
 const invoices = await import("../src/app/api/invoices/route.ts");
 const { GET: preview } = await import("../src/app/api/preview/route.ts");
+const invoice = await import("../src/app/api/invoices/[id]/route.ts");
 
 const json = (body, token) =>
   new Request("http://localhost/api", {
@@ -62,6 +63,22 @@ describe("API routes", () => {
     const { customers: list } = await res.json();
     assert.ok(list.length > 0);
     for (const c of list) assert.equal(typeof c.name, "string");
+  });
+
+  it("keeps each company's data away from other companies", async () => {
+    const other = await signIn("other");
+    const mine = (await (await customers.GET(get("/api/customers", owner))).json()).customers;
+    const theirs = (await (await customers.GET(get("/api/customers", other))).json()).customers;
+    const mineIds = new Set(mine.map((c) => c.id));
+    assert.ok(
+      theirs.every((c) => !mineIds.has(c.id)),
+      "no shared customers",
+    );
+    const { invoices: ownerInvoices } = await (await invoices.GET(get("/api/invoices", owner))).json();
+    assert.ok(ownerInvoices.length > 0);
+    const params = { params: Promise.resolve({ id: String(ownerInvoices[0].id) }) };
+    assert.equal((await invoice.GET(get(`/api/invoices/${ownerInvoices[0].id}`, other), params)).status, 404);
+    assert.equal((await invoice.GET(get(`/api/invoices/${ownerInvoices[0].id}`, owner), params)).status, 200);
   });
 
   it("validates new customers and blocks viewers", async () => {

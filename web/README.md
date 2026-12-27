@@ -45,7 +45,7 @@ This is a portfolio concept. Companies, people and figures are made up, and no r
 
 ## Data kept separate per company
 
-Every table that holds business data has a `company_id`. Each API route starts with `requireCtx()` in `web/src/lib/auth.ts`, which finds the caller's active company and role, and every query after that filters by that company. A record from another company is answered with "not found", including when its id is guessed. The browser test signs in as the owner of another company and checks that none of Blue Mahoe Coffee's data shows.
+Every table that holds business data has a `company_id`. Each API route starts with `requireCtx()` in `web/src/lib/auth.ts`, which finds the caller's active company and role, and every query after that filters by that company. A record from another company is answered with "not found", including when its id is guessed. The API tests in `web/tests/api.test.mjs` sign in to a second company and check that it can't see the first company's customers or open its invoices.
 
 ## Demo accounts
 

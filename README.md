@@ -27,7 +27,7 @@ This is a portfolio concept. Companies, people and figures are made up, and no r
 
 - **Design:** Crisp business style with even-width figures and a new ledger-chart logo. New app icon, splash screen and web icon to match (Dec 2026).
 - **Motion:** screens slide in, lists and cards ease in one after another, and buttons spring under your finger. Screens show skeleton cards while data loads.
-- **Accessibility:** every text colour meets WCAG AA contrast, every input, switch and photo has a label a screen reader can read, tap targets are at least 32 points, and no text is smaller than 11 points. Checked with axe-core on every screen of the test flow.
+- **Accessibility:** every text colour meets WCAG AA contrast, every input, switch and photo has a label a screen reader can read, tap targets are at least 32 points, and no text is smaller than 11 points. Checked with axe-core during development.
 | Folder | What it is |
 |---|---|
 | `web/` | Next.js 16 web app and the API that the phone app also uses |
@@ -50,7 +50,7 @@ This is a portfolio concept. Companies, people and figures are made up, and no r
 
 ## Data kept separate per company
 
-Every table that holds business data has a `company_id`. Each API route starts with `requireCtx()` in `web/src/lib/auth.ts`, which finds the caller's active company and role, and every query after that filters by that company. A record from another company is answered with "not found", including when its id is guessed. The browser test signs in as the owner of another company and checks that none of Blue Mahoe Coffee's data shows.
+Every table that holds business data has a `company_id`. Each API route starts with `requireCtx()` in `web/src/lib/auth.ts`, which finds the caller's active company and role, and every query after that filters by that company. A record from another company is answered with "not found", including when its id is guessed. The API tests in `web/tests/api.test.mjs` sign in to a second company and check that it can't see the first company's customers or open its invoices.
 
 ## Demo accounts
 
