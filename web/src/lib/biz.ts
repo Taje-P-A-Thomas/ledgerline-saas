@@ -1,51 +1,13 @@
-import { atLeast, HttpError, log, type Ctx, type PlanId, type Role, type User } from "./auth";
+import { atLeast, HttpError, log, type Ctx, type User } from "./auth";
+import { need } from "./check";
 import { one, q } from "./db";
+import { PLANS } from "./plans";
 
-export const PLANS: Record<
-  PlanId,
-  {
-    name: string;
-    price: number;
-    seats: number;
-    invoices: number | null;
-    activity: boolean;
-    blurb: string;
-    features: string[];
-  }
-> = {
-  starter: {
-    name: "Starter",
-    price: 0,
-    seats: 3,
-    invoices: 10,
-    activity: false,
-    blurb: "For getting started",
-    features: ["Up to 3 team members", "10 invoices a month", "Customers and expenses"],
-  },
-  growth: {
-    name: "Growth",
-    price: 4900,
-    seats: 10,
-    invoices: null,
-    activity: true,
-    blurb: "For growing teams",
-    features: ["Up to 10 team members", "Unlimited invoices", "Activity log", "Expense reports"],
-  },
-  scale: {
-    name: "Scale",
-    price: 14900,
-    seats: 50,
-    invoices: null,
-    activity: true,
-    blurb: "For busy businesses",
-    features: ["Up to 50 team members", "Unlimited invoices", "Activity log", "Priority support"],
-  },
-};
-
-export const DEMO_CARDS = [
-  { brand: "Visa", last4: "4242" },
-  { brand: "Mastercard", last4: "5100" },
-];
+// Business logic for every data route. Plans, team and billing live in their own modules
+// and are re-exported here so routes keep importing from "@/lib/biz".
+export { DEMO_CARDS, PLANS } from "./plans";
+export { activity, invite, listTeam, removeMember, setRole } from "./team";
+export { billing, changePlan, setCard } from "./billing";
 
 export const EXPENSE_CATEGORIES = [
   "Rent",
@@ -58,9 +20,6 @@ export const EXPENSE_CATEGORIES = [
   "Other",
 ];
 
-const need = (ok: unknown, status: number, msg: string) => {
-  if (!ok) throw new HttpError(status, msg);
-};
 const invNo = (n: number) => `INV-${String(n).padStart(4, "0")}`;
 
 // ---------- account and companies ----------
@@ -355,161 +314,4 @@ export async function deleteExpense(ctx: Ctx, id: number) {
   ]);
   need(x, 404, "Expense not found.");
   await log(ctx, `Deleted an expense (${x!.vendor})`);
-}
-
-// ---------- team ----------
-
-export async function listTeam(ctx: Ctx) {
-  const members = await q(
-    `SELECT u.id, u.name, u.email, u.color, m.role, m.status, m.title, m.created_at FROM memberships m JOIN users u ON u.id = m.user_id
-    WHERE m.company_id = $1 ORDER BY CASE m.role WHEN 'owner' THEN 0 WHEN 'admin' THEN 1 WHEN 'member' THEN 2 ELSE 3 END, u.name`,
-    [ctx.company.id],
-  );
-  return { members, seats: { used: members.length, limit: PLANS[ctx.company.plan].seats } };
-}
-
-const ROLES: Role[] = ["admin", "member", "viewer"];
-const COLORS2 = ["#0F766E", "#1D4ED8", "#BE185D", "#7C3AED", "#C2410C", "#15803D"];
-
-export async function invite(ctx: Ctx, body: { name?: string; email?: string; role?: string; title?: string }) {
-  need(atLeast(ctx.role, "admin"), 403, "Only owners and admins can invite people.");
-  const email = String(body.email || "")
-    .trim()
-    .toLowerCase();
-  need(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email), 400, "That email doesn't look right.");
-  const role = ROLES.includes(body.role as Role) ? (body.role as Role) : "member";
-  const name =
-    String(body.name || "")
-      .trim()
-      .slice(0, 80) || email.split("@")[0];
-  const { seats } = await listTeam(ctx);
-  need(
-    seats.used < seats.limit,
-    402,
-    `Your ${PLANS[ctx.company.plan].name} plan has ${seats.limit} seats and they're all used. Upgrade to add more people.`,
-  );
-  let u = await one<{ id: number }>("SELECT id FROM users WHERE email = $1", [email]);
-  if (!u) {
-    // A placeholder account. In the live product the invite email sets the password.
-    u = await one<{ id: number }>(
-      "INSERT INTO users (name, email, password_hash, color) VALUES ($1,$2,'invited',$3) RETURNING id",
-      [name, email, COLORS2[email.length % COLORS2.length]],
-    );
-  }
-  const exists = await one("SELECT 1 FROM memberships WHERE company_id = $1 AND user_id = $2", [ctx.company.id, u!.id]);
-  need(!exists, 409, "That person is already on the team.");
-  await q("INSERT INTO memberships (company_id, user_id, role, status, title) VALUES ($1,$2,$3,'invited',$4)", [
-    ctx.company.id,
-    u!.id,
-    role,
-    String(body.title || "").slice(0, 60),
-  ]);
-  await log(ctx, `Invited ${name} as ${role}`);
-}
-
-async function target(ctx: Ctx, userId: number) {
-  const m = await one<{ role: Role; name: string }>(
-    "SELECT m.role, u.name FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.company_id = $1 AND m.user_id = $2",
-    [ctx.company.id, userId],
-  );
-  need(m, 404, "That person isn't on the team.");
-  need(m!.role !== "owner", 403, "The owner's role can't be changed here.");
-  need(userId !== ctx.user.id, 403, "You can't change your own role.");
-  need(ctx.role === "owner" || m!.role !== "admin", 403, "Only the owner can change another admin.");
-  return m!;
-}
-
-export async function setRole(ctx: Ctx, userId: number, role: string) {
-  need(atLeast(ctx.role, "admin"), 403, "Only owners and admins can change roles.");
-  need(ROLES.includes(role as Role), 400, "Pick admin, member or viewer.");
-  need(ctx.role === "owner" || role !== "admin", 403, "Only the owner can make someone an admin.");
-  const m = await target(ctx, userId);
-  await q("UPDATE memberships SET role = $3 WHERE company_id = $1 AND user_id = $2", [ctx.company.id, userId, role]);
-  await log(ctx, `Changed ${m.name} from ${m.role} to ${role}`);
-}
-
-export async function removeMember(ctx: Ctx, userId: number) {
-  need(atLeast(ctx.role, "admin"), 403, "Only owners and admins can remove people.");
-  const m = await target(ctx, userId);
-  await q("DELETE FROM memberships WHERE company_id = $1 AND user_id = $2", [ctx.company.id, userId]);
-  await q("UPDATE users SET active_company_id = NULL WHERE id = $1 AND active_company_id = $2", [
-    userId,
-    ctx.company.id,
-  ]);
-  await log(ctx, `Removed ${m.name} from the team`);
-}
-
-// ---------- billing (mock) ----------
-
-export async function billing(ctx: Ctx) {
-  const { seats } = await listTeam(ctx);
-  const inv = await one<{ n: number }>(
-    "SELECT COUNT(*)::int AS n FROM invoices WHERE company_id = $1 AND date_trunc('month', created_at) = date_trunc('month', now())",
-    [ctx.company.id],
-  );
-  const history = await q(
-    "SELECT id, plan, amount, note, card_last4, created_at FROM billing WHERE company_id = $1 ORDER BY created_at DESC LIMIT 24",
-    [ctx.company.id],
-  );
-  const c = ctx.company;
-  return {
-    plan: c.plan,
-    plans: PLANS,
-    cards: DEMO_CARDS,
-    card: c.card_last4 ? { brand: c.card_brand, last4: c.card_last4 } : null,
-    renews_on: c.renews_on,
-    usage: { seats: seats.used, seatLimit: seats.limit, invoices: inv?.n || 0, invoiceLimit: PLANS[c.plan].invoices },
-    history,
-  };
-}
-
-export async function setCard(ctx: Ctx, last4: string) {
-  need(ctx.role === "owner", 403, "Only the company owner can manage billing.");
-  const card = DEMO_CARDS.find((d) => d.last4 === last4);
-  need(card, 400, "Pick one of the demo cards. This concept never takes real card numbers.");
-  await q("UPDATE companies SET card_brand = $2, card_last4 = $3 WHERE id = $1", [
-    ctx.company.id,
-    card!.brand,
-    card!.last4,
-  ]);
-  await log(ctx, `Changed the payment card to ${card!.brand} ending ${card!.last4}`);
-}
-
-export async function changePlan(ctx: Ctx, plan: string) {
-  need(ctx.role === "owner", 403, "Only the company owner can change the plan.");
-  need(plan in PLANS, 400, "Pick a plan.");
-  const to = plan as PlanId;
-  const from = ctx.company.plan;
-  need(to !== from, 409, "You're already on that plan.");
-  const { seats } = await listTeam(ctx);
-  need(
-    seats.used <= PLANS[to].seats,
-    409,
-    `${PLANS[to].name} allows ${PLANS[to].seats} people and your team has ${seats.used}. Remove some people first.`,
-  );
-  if (PLANS[to].price > 0) {
-    need(ctx.company.card_last4, 402, "Add a payment card first.");
-    await q("INSERT INTO billing (company_id, plan, amount, note, card_last4) VALUES ($1,$2,$3,$4,$5)", [
-      ctx.company.id,
-      to,
-      PLANS[to].price,
-      `${PLANS[to].name} plan, monthly (demo charge)`,
-      ctx.company.card_last4,
-    ]);
-    await q("UPDATE companies SET plan = $2, renews_on = CURRENT_DATE + 30 WHERE id = $1", [ctx.company.id, to]);
-  } else {
-    await q("UPDATE companies SET plan = 'starter', renews_on = NULL WHERE id = $1", [ctx.company.id]);
-  }
-  await log(ctx, `Changed the plan from ${PLANS[from].name} to ${PLANS[to].name}`);
-}
-
-// ---------- activity ----------
-
-export async function activity(ctx: Ctx) {
-  need(PLANS[ctx.company.plan].activity, 402, "The activity log comes with the Growth and Scale plans.");
-  return q(
-    `SELECT a.id, a.action, a.created_at, u.name, u.color FROM activity a LEFT JOIN users u ON u.id = a.user_id
-    WHERE a.company_id = $1 ORDER BY a.created_at DESC, a.id DESC LIMIT 100`,
-    [ctx.company.id],
-  );
 }
