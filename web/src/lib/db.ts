@@ -1,5 +1,6 @@
 import { neon } from "@neondatabase/serverless";
 import { SCHEMA, seed } from "./seed";
+import { setUpDatabase } from "./setup";
 
 type Row = Record<string, unknown>;
 type Runner = (text: string, params?: unknown[]) => Promise<Row[]>;
@@ -22,9 +23,7 @@ async function makeRunner(): Promise<Runner> {
     const pg = new PGlite();
     run = async (text, params = []) => (await pg.query<Row>(text, params)).rows;
   }
-  for (const stmt of SCHEMA) await run(stmt);
-  const [{ n }] = (await run("SELECT COUNT(*)::int AS n FROM users")) as { n: number }[];
-  if (n === 0) await seed(run);
+  await setUpDatabase(run, SCHEMA, seed);
   return run;
 }
 
