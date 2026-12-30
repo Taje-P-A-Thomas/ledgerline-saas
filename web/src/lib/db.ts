@@ -1,5 +1,6 @@
 import { neon } from "@neondatabase/serverless";
-import { SCHEMA, seed } from "./seed";
+import { upgradeData } from "./demo";
+import { SCHEMA, SCHEMA_VERSION, seed } from "./seed";
 import { setUpDatabase } from "./setup";
 
 type Row = Record<string, unknown>;
@@ -23,17 +24,22 @@ async function makeRunner(): Promise<Runner> {
     const pg = new PGlite();
     run = async (text, params = []) => (await pg.query<Row>(text, params)).rows;
   }
-  await setUpDatabase(run, SCHEMA, seed);
+  await setUpDatabase(run, SCHEMA, seed, { version: SCHEMA_VERSION, upgrade: upgradeData });
   return run;
 }
 
-export async function q<T = Row>(text: string, params: unknown[] = []): Promise<T[]> {
+/** The shared query runner, set up (schema, sample data, upgrades) on first use. */
+export async function runner(): Promise<Runner> {
   if (!g.__llRunner)
     g.__llRunner = makeRunner().catch((e) => {
       g.__llRunner = undefined;
       throw e;
     });
-  const run = await g.__llRunner;
+  return g.__llRunner;
+}
+
+export async function q<T = Row>(text: string, params: unknown[] = []): Promise<T[]> {
+  const run = await runner();
   return (await run(text, params)) as T[];
 }
 

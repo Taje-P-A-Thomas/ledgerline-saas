@@ -1,6 +1,7 @@
 import { atLeast, log, type Ctx, type Role } from "./auth";
 import { need } from "./check";
-import { one, q } from "./db";
+import { one, q, runner } from "./db";
+import { checkDemoRoom, DEMO_EMAILS } from "./demo";
 import { PLANS } from "./plans";
 
 // ---------- team ----------
@@ -28,12 +29,14 @@ export async function invite(ctx: Ctx, body: { name?: string; email?: string; ro
     String(body.name || "")
       .trim()
       .slice(0, 80) || email.split("@")[0];
+  need(email.length <= 120, 400, "That email doesn't look right.");
   const { seats } = await listTeam(ctx);
   need(
     seats.used < seats.limit,
     402,
     `Your ${PLANS[ctx.company.plan].name} plan has ${seats.limit} seats and they're all used. Upgrade to add more people.`,
   );
+  await checkDemoRoom(await runner(), ctx.company, "memberships");
   let u = await one<{ id: number }>("SELECT id FROM users WHERE email = $1", [email]);
   if (!u) {
     // A placeholder account. In the live product the invite email sets the password.
@@ -54,11 +57,16 @@ export async function invite(ctx: Ctx, body: { name?: string; email?: string; ro
 }
 
 async function target(ctx: Ctx, userId: number) {
-  const m = await one<{ role: Role; name: string }>(
-    "SELECT m.role, u.name FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.company_id = $1 AND m.user_id = $2",
+  const m = await one<{ role: Role; name: string; email: string }>(
+    "SELECT m.role, u.name, u.email FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.company_id = $1 AND m.user_id = $2",
     [ctx.company.id, userId],
   );
   need(m, 404, "That person isn't on the team.");
+  need(
+    !(ctx.company.is_demo && DEMO_EMAILS.has(m!.email)),
+    403,
+    "The demo team stays as it is, so every visitor can try each role. Invite someone new to try this.",
+  );
   need(m!.role !== "owner", 403, "The owner's role can't be changed here.");
   need(userId !== ctx.user.id, 403, "You can't change your own role.");
   need(ctx.role === "owner" || m!.role !== "admin", 403, "Only the owner can change another admin.");

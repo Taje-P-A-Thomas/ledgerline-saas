@@ -1,6 +1,7 @@
 import { atLeast, HttpError, log, type Ctx, type User } from "./auth";
 import { need } from "./check";
-import { one, q } from "./db";
+import { checkDemoRoom, DEMO_EMAILS } from "./demo";
+import { one, q, runner } from "./db";
 import { PLANS } from "./plans";
 
 // Business logic for every data route. Plans, team and billing live in their own modules
@@ -48,13 +49,17 @@ export async function createCompany(user: User, body: { name?: string; industry?
     .trim()
     .slice(0, 80);
   need(name.length >= 2, 400, "Add your company's name.");
+  // A company started from a shared demo login is a demo company too, cleared after a day.
+  const demo = DEMO_EMAILS.has(user.email);
+  if (demo) await checkDemoRoom(await runner(), { id: 0, is_demo: true }, "companies");
   const c = await one<{ id: number }>(
-    "INSERT INTO companies (name, industry, city, color) VALUES ($1,$2,$3,$4) RETURNING id",
+    "INSERT INTO companies (name, industry, city, color, is_demo) VALUES ($1,$2,$3,$4,$5) RETURNING id",
     [
       name,
       String(body.industry || "Other").slice(0, 60),
       String(body.city || "Kingston").slice(0, 60),
       COLORS[name.length % COLORS.length],
+      demo,
     ],
   );
   await q("INSERT INTO memberships (company_id, user_id, role, title) VALUES ($1,$2,'owner','Owner')", [
@@ -136,6 +141,7 @@ export async function createCustomer(ctx: Ctx, body: { name?: string; email?: st
     .trim()
     .slice(0, 80);
   need(name.length >= 2, 400, "Add the customer's name.");
+  await checkDemoRoom(await runner(), ctx.company, "customers");
   const email = String(body.email || "")
     .trim()
     .slice(0, 120);
@@ -215,6 +221,7 @@ export async function createInvoice(
     .filter((it) => it.desc && it.price > 0)
     .slice(0, 20);
   need(items.length, 400, "Add at least one line with a description and a price.");
+  await checkDemoRoom(await runner(), ctx.company, "invoices");
   const limit = PLANS[ctx.company.plan].invoices;
   if (limit !== null) {
     const used = await one<{ n: number }>(
@@ -229,17 +236,22 @@ export async function createInvoice(
   }
   const total = items.reduce((s, it) => s + it.qty * it.price, 0);
   const due = Math.min(90, Math.max(0, Math.round(Number(body.dueInDays ?? 14))));
-  const next = await one<{ n: number }>(
-    "SELECT COALESCE(MAX(number), 0)::int + 1 AS n FROM invoices WHERE company_id = $1",
-    [ctx.company.id],
-  );
-  const row = await one<{ id: number }>(
-    `INSERT INTO invoices (company_id, number, customer_id, items, total, status, issued_on, due_on, created_by)
-     VALUES ($1,$2,$3,$4,$5,$6, CURRENT_DATE, CURRENT_DATE + $7::int, $8) RETURNING id`,
-    [ctx.company.id, next!.n, cust!.id, JSON.stringify(items), total, body.send ? "sent" : "draft", due, ctx.user.id],
-  );
-  await log(ctx, `Created invoice ${invNo(next!.n)} for ${cust!.name}${body.send ? " and sent it" : ""}`);
-  return row!.id;
+  // The next number is worked out in the same statement; if two people save at the same
+  // moment, the unique (company, number) key turns the loser away and it simply tries again.
+  for (let attempt = 0; ; attempt++) {
+    const row = await one<{ id: number; number: number }>(
+      `INSERT INTO invoices (company_id, number, customer_id, items, total, status, issued_on, due_on, created_by)
+       SELECT $1, COALESCE(MAX(number), 0) + 1, $2::int, $3::jsonb, $4::int, $5::text, CURRENT_DATE, CURRENT_DATE + $6::int, $7::int
+       FROM invoices WHERE company_id = $1
+       ON CONFLICT (company_id, number) DO NOTHING RETURNING id, number`,
+      [ctx.company.id, cust!.id, JSON.stringify(items), total, body.send ? "sent" : "draft", due, ctx.user.id],
+    );
+    if (row) {
+      await log(ctx, `Created invoice ${invNo(row.number)} for ${cust!.name}${body.send ? " and sent it" : ""}`);
+      return row.id;
+    }
+    need(attempt < 4, 409, "Someone else is saving an invoice right now. Try again.");
+  }
 }
 
 export async function invoiceAction(ctx: Ctx, id: number, action: string) {
@@ -295,6 +307,7 @@ export async function createExpense(
   need(vendor.length >= 2, 400, "Who was it paid to?");
   const amount = Math.round(Number(body.amount));
   need(amount > 0 && amount < 100_000_000, 400, "Enter the amount in J$.");
+  await checkDemoRoom(await runner(), ctx.company, "expenses");
   const spentOn = /^\d{4}-\d{2}-\d{2}$/.test(String(body.spentOn))
     ? String(body.spentOn)
     : new Date().toISOString().slice(0, 10);

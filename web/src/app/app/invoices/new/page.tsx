@@ -123,7 +123,7 @@ export default function NewInvoice() {
                   aria-label="Price"
                 />
                 <button
-                  className="rounded-lg text-slate-400 hover:bg-slate-100 hover:text-red-600 disabled:opacity-30"
+                  className="rounded-lg text-slate-500 hover:bg-slate-100 hover:text-red-600 disabled:opacity-30"
                   onClick={() => setLines(lines.filter((_, j) => j !== i))}
                   disabled={lines.length === 1}
                   aria-label="Remove line"

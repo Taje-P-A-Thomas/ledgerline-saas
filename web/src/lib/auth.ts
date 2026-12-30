@@ -1,9 +1,17 @@
 import { cookies } from "next/headers";
 import { one, q } from "./db";
+import { DemoFullError } from "./demo";
 import { readPayToken, readToken, SessionSecretError, signToken } from "./password";
 
 export type Role = "owner" | "admin" | "member" | "viewer";
-export type User = { id: number; name: string; email: string; color: string; active_company_id: number | null };
+export type User = {
+  id: number;
+  name: string;
+  email: string;
+  color: string;
+  active_company_id: number | null;
+  platform_role?: string | null;
+};
 export type Company = {
   id: number;
   name: string;
@@ -15,6 +23,7 @@ export type Company = {
   card_last4: string | null;
   renews_on: string | null;
   created_at: string;
+  is_demo?: boolean;
 };
 export type PlanId = "starter" | "growth" | "scale";
 export type Ctx = { user: User; company: Company; role: Role };
@@ -33,7 +42,7 @@ export async function currentUser(req?: Request): Promise<User | null> {
   if (!token) token = (await cookies()).get(COOKIE)?.value;
   const p = readToken(token);
   if (!p) return null;
-  return one<User>("SELECT id, name, email, color, active_company_id FROM users WHERE id = $1", [p.uid]);
+  return one<User>("SELECT id, name, email, color, active_company_id, platform_role FROM users WHERE id = $1", [p.uid]);
 }
 
 export class HttpError extends Error {
@@ -109,6 +118,7 @@ export function handle<A extends unknown[]>(fn: (...args: A) => Promise<Response
       return await fn(...args);
     } catch (e) {
       if (e instanceof HttpError) return Response.json({ error: e.message }, { status: e.status });
+      if (e instanceof DemoFullError) return Response.json({ error: e.message }, { status: 409 });
       if (e instanceof SessionSecretError) {
         console.error(e.message);
         return Response.json({ error: e.publicMessage }, { status: 503 });

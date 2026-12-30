@@ -105,7 +105,7 @@ export default function Expenses() {
                           <td className="pr-3">
                             <button
                               onClick={() => del(x.id)}
-                              className="rounded-lg p-1.5 text-slate-300 hover:bg-red-50 hover:text-red-600"
+                              className="rounded-lg p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600"
                               aria-label={`Delete ${x.vendor} expense`}
                             >
                               <Trash2 size={15} />
@@ -141,7 +141,7 @@ export default function Expenses() {
                       </span>
                       <span className="font-semibold">
                         {money(c.amount)}{" "}
-                        <span className="font-normal text-slate-400">{Math.round((c.amount / total) * 100)}%</span>
+                        <span className="font-normal text-slate-500">{Math.round((c.amount / total) * 100)}%</span>
                       </span>
                     </li>
                   ))}

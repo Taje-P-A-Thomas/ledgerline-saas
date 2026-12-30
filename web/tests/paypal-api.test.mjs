@@ -153,3 +153,24 @@ describe("PayPal test checkout for plan upgrades", () => {
     assert.equal(await plan(), "scale");
   });
 });
+
+describe("PayPal repeats of the same payment", () => {
+  it("answers a repeat or a simultaneous duplicate of one payment with the plan it paid for, charging once", async () => {
+    process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID = "test-client";
+    process.env.PAYPAL_CLIENT_SECRET = "test-secret";
+    const kemar = await signIn("other");
+    paypal.set("REPEATORDER0001", "31.61");
+    const pay = () => paypalRoute.POST(post({ plan: "growth", paypalOrderId: "REPEATORDER0001" }, kemar));
+    const [a, b] = await Promise.all([pay(), pay()]);
+    assert.deepEqual([a.status, b.status], [200, 200]);
+    const again = await pay();
+    assert.equal(again.status, 200);
+    const bill = await again.json();
+    assert.equal(bill.plan, "growth");
+    assert.equal(bill.history.filter((h) => h.paypal_order_id === "REPEATORDER0001").length, 1, "charged once");
+    const owner = await signIn("owner");
+    const elsewhere = await paypalRoute.POST(post({ plan: "growth", paypalOrderId: "REPEATORDER0001" }, owner));
+    assert.equal(elsewhere.status, 409, "another company can't use it");
+    tearDown();
+  });
+});

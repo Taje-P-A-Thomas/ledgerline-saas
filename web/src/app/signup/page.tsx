@@ -65,7 +65,11 @@ export default function Signup() {
             value={f.company}
             onChange={set("company")}
             placeholder="e.g. Hillside Bakery"
+            aria-describedby="c-hint"
           />
+          <p id="c-hint" className="mt-1.5 text-xs text-slate-500">
+            Invited to a team? Leave this blank and sign up with the email the invite went to.
+          </p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -116,7 +120,7 @@ export default function Signup() {
         <button className="btn-primary w-full" disabled={busy}>
           {busy ? "Setting up..." : "Create my company"}
         </button>
-        <p className="text-center text-xs text-slate-400">A portfolio concept. Use a made-up email if you like.</p>
+        <p className="text-center text-xs text-slate-500">A portfolio concept. Use a made-up email if you like.</p>
       </form>
       <p className="mt-4 text-center text-sm text-slate-500">
         Already set up?{" "}

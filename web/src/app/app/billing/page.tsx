@@ -144,7 +144,7 @@ export default function BillingPage() {
               <p className="text-sm text-slate-500">{p.blurb}</p>
               <p className="mt-3 text-3xl font-black">
                 {p.price ? money(p.price) : "Free"}
-                <span className="text-sm font-medium text-slate-400">{p.price ? " / month" : ""}</span>
+                <span className="text-sm font-medium text-slate-500">{p.price ? " / month" : ""}</span>
               </p>
               <ul className="mt-4 flex-1 space-y-2 text-sm">
                 {p.features.map((f) => (
@@ -189,7 +189,7 @@ export default function BillingPage() {
               {data.card ? "Change card" : "Add a card"}
             </button>
           ) : null}
-          <p className="mt-3 text-xs text-slate-400">
+          <p className="mt-3 text-xs text-slate-500">
             Demo cards only. This concept never asks for or stores real card numbers.
           </p>
         </div>
@@ -204,7 +204,7 @@ export default function BillingPage() {
                   <tr key={h.id}>
                     <td className="whitespace-nowrap px-5 py-2.5 text-slate-500">{date(h.created_at)}</td>
                     <td className="px-3 py-2.5">{h.note}</td>
-                    <td className="hidden whitespace-nowrap px-3 py-2.5 text-slate-400 sm:table-cell">
+                    <td className="hidden whitespace-nowrap px-3 py-2.5 text-slate-500 sm:table-cell">
                       {h.card_last4 ? `•••• ${h.card_last4}` : h.paypal_order_id ? "PayPal (test)" : ""}
                     </td>
                     <td className="px-5 py-2.5 text-right font-semibold">{money(h.amount)}</td>
@@ -304,7 +304,7 @@ function Usage({ label, used, limit }: { label: string; used: number; limit: num
       <p className="text-sm text-slate-500">{label}</p>
       <p className="mt-1 text-2xl font-extrabold">
         {used}
-        <span className="text-base font-medium text-slate-400"> / {limit ?? "unlimited"}</span>
+        <span className="text-base font-medium text-slate-500"> / {limit ?? "unlimited"}</span>
       </p>
       <div className="mt-2 h-2 rounded-full bg-slate-100">
         <div

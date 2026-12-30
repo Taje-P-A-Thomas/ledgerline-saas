@@ -26,10 +26,13 @@ export function CompanyMark({ name, color, size = 36 }: { name: string; color: s
   );
 }
 
+// Colour roles: green = done (paid, active), amber = needs attention (overdue, invited),
+// blue = in progress (sent, waiting to be paid), slate = neutral. Red is kept for errors and
+// destructive actions only, so it always means "something went wrong".
 const STATUS: Record<string, { label: string; cls: string }> = {
   draft: { label: "Draft", cls: "bg-slate-100 text-slate-600" },
   sent: { label: "Sent", cls: "bg-blue-50 text-blue-700" },
-  overdue: { label: "Overdue", cls: "bg-red-50 text-red-700" },
+  overdue: { label: "Overdue", cls: "bg-amber-100 text-amber-800" },
   paid: { label: "Paid", cls: "bg-emerald-50 text-emerald-700" },
   active: { label: "Active", cls: "bg-emerald-50 text-emerald-700" },
   invited: { label: "Invited", cls: "bg-amber-50 text-amber-700" },
@@ -95,7 +98,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold">{title}</h2>
-          <button className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100" onClick={onClose} aria-label="Close">
+          <button className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100" onClick={onClose} aria-label="Close">
             <X size={18} />
           </button>
         </div>

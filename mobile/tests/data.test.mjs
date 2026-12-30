@@ -22,7 +22,7 @@ describe('labels', () => {
     for (const key of ['draft', 'sent', 'overdue', 'paid', 'invited', 'owner', 'admin', 'member', 'viewer']) {
       assert.ok(STATUS[key]?.label, `missing ${key}`);
     }
-    assert.equal(STATUS.overdue.tone, 'red');
+    assert.equal(STATUS.overdue.tone, 'amber', 'overdue needs attention; red is only for errors');
   });
 
   it('gives each expense category a colour', () => {

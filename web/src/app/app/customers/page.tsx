@@ -81,7 +81,7 @@ export default function Customers() {
                     <td className="px-3 py-3 text-right">{c.invoices}</td>
                     <td className="px-3 py-3 text-right">{money(c.paid)}</td>
                     <td
-                      className={`px-5 py-3 text-right font-semibold ${c.owing ? "text-amber-700" : "text-slate-400"}`}
+                      className={`px-5 py-3 text-right font-semibold ${c.owing ? "text-amber-700" : "text-slate-500"}`}
                     >
                       {money(c.owing)}
                     </td>

@@ -101,7 +101,7 @@ export default function Dashboard() {
       {k.overdue_count ? (
         <Link
           href="/app/invoices?status=overdue"
-          className="mb-5 flex items-center gap-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-100 hover:bg-red-100/60"
+          className="mb-5 flex items-center gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200 hover:bg-amber-100/70"
         >
           <AlertTriangle size={18} />{" "}
           <span className="flex-1">
@@ -137,7 +137,7 @@ export default function Dashboard() {
         <Kpi
           label="Profit this month"
           value={money(k.profit)}
-          tone={k.profit < 0 ? "text-red-600" : "text-emerald-700"}
+          tone={k.profit < 0 ? "text-amber-700" : "text-emerald-700"}
           foot={<span className="text-xs text-slate-500">Paid in minus spent</span>}
         />
       </div>
@@ -172,7 +172,7 @@ export default function Dashboard() {
                 </div>
                 <div className="text-center">
                   <p className="text-xs font-semibold text-slate-600">{m.month}</p>
-                  <p className="text-[11px] text-slate-400">{short(m.revenue - m.expenses)}</p>
+                  <p className="text-[11px] text-slate-500">{short(m.revenue - m.expenses)}</p>
                 </div>
               </div>
             ))}

@@ -94,23 +94,23 @@ export default function Home() {
               flexDirection: 'row',
               alignItems: 'center',
               gap: 10,
-              backgroundColor: colors.dangerSoft,
+              backgroundColor: colors.amberSoft,
               borderRadius: 8,
               padding: 14,
             }}
           >
-            <Ionicons name="alert-circle" size={20} color={colors.danger} />
-            <Text style={{ flex: 1, color: colors.danger, fontWeight: '700' }}>
+            <Ionicons name="alert-circle" size={20} color={colors.amber} />
+            <Text style={{ flex: 1, color: colors.amber, fontWeight: '700' }}>
               {k.overdue_count} overdue, {money(k.overdue)} in total
             </Text>
-            <Ionicons name="chevron-forward" size={18} color={colors.danger} />
+            <Ionicons name="chevron-forward" size={18} color={colors.amber} />
           </Pressable>
         ) : null}
 
         <Card style={{ gap: 12 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <Text style={ui.h2}>Money in and out</Text>
-            <Text style={{ color: k.profit < 0 ? colors.danger : colors.green, fontWeight: '800' }}>
+            <Text style={{ color: k.profit < 0 ? colors.amber : colors.green, fontWeight: '800' }}>
               {short(k.profit)} this month
             </Text>
           </View>

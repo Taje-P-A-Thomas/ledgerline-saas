@@ -11,6 +11,10 @@ export type Me = {
   company: { id: number; name: string; industry: string; city: string; color: string; plan: PlanId } | null;
   role: Role | null;
   plan: { name: string; seats: number; invoices: number | null; activity: boolean } | null;
+  /** Team invitations waiting for this person. */
+  invites: { company_id: number; name: string; color: string; role: Role; title: string }[];
+  /** Access to the platform console, if any. */
+  platform: "operator" | "demo_operator" | null;
 };
 type Session = {
   me: Me | null;

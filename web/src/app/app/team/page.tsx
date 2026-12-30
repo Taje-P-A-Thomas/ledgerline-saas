@@ -97,7 +97,7 @@ export default function Team() {
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">
                   {m.name}{" "}
-                  {m.id === me?.user.id ? <span className="text-xs font-medium text-slate-400">(you)</span> : null}
+                  {m.id === me?.user.id ? <span className="text-xs font-medium text-slate-500">(you)</span> : null}
                 </p>
                 <p className="truncate text-sm text-slate-500">
                   {m.title ? `${m.title} · ` : ""}
@@ -105,7 +105,7 @@ export default function Team() {
                 </p>
               </div>
               {m.status === "invited" ? (
-                <span className="text-xs text-slate-400">Invited {ago(m.created_at)}</span>
+                <span className="text-xs text-slate-500">Invited {ago(m.created_at)}</span>
               ) : null}
               {m.status === "invited" ? <Badge status="invited" /> : null}
               {editable ? (
@@ -203,7 +203,10 @@ export default function Team() {
             <button className="btn-primary w-full" onClick={invite}>
               Send invite
             </button>
-            <p className="text-center text-xs text-slate-400">A concept: invites are recorded but no email is sent.</p>
+            <p className="text-center text-xs text-slate-500">
+              No email is sent in this concept: they join by signing up with this email, or accept in the app if they
+              already have an account.
+            </p>
           </div>
         </Modal>
       ) : null}

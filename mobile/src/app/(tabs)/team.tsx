@@ -131,7 +131,8 @@ export default function Team() {
                 />
               </View>
               <Text style={{ color: colors.textMuted, fontSize: 12, textAlign: 'center' }}>
-                A concept: invites are recorded but no email is sent.
+                No email is sent in this concept: they join by signing up with this email, or accept in the app if they
+                already have an account.
               </Text>
             </Card>
           ) : (

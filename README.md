@@ -47,6 +47,14 @@ This is a portfolio concept. Companies, people and figures are made up, and no r
 - **Invoices:** create with line items, save as draft or send, mark paid, print. Overdue is worked out from the due date.
 - **Customers and expenses:** with totals, categories and a 90-day breakdown.
 - **Activity log:** who did what, on paid plans.
+- **Team invites that complete:** an owner or admin invites someone by email with a role. They join by signing up with that email (no company needed), or, if they already have an account, accept or decline the invitation in the app (web banner, phone Account tab).
+- **Platform console** (`/platform` on the web, Account > Platform console on the phone): Ledgerline's own read-only view across every tenant, with companies, paying tenants, monthly revenue from paid plans, revenue at risk, plan mix, six months of plan charges (demo card vs PayPal sandbox) and sign-ups, billing health (past due, renews within 7 days, no payment method, seats full, invoice limit hit) with filters, and the latest charges.
+- **Your data:** download everything a company keeps as one JSON file, or invoices, customers or expenses as CSV (web: **Your data**; phone: Account > Your data shares a CSV). Every export is written to the activity log; password hashes and card numbers are never included, and CSV cells that start with `=`, `+`, `-` or `@` are defused so spreadsheets don't run them.
+- **Sign-in protection:** 10 failed sign-ins per network address in 10 minutes, and 5 sign-ups per hour, then a pause. Counted in Postgres (only a hash of the address is kept), so every server instance shares the limit.
+
+## Colour roles
+
+Indigo (`#4F46E5`, white text 6.3:1) is the one colour for main buttons and the active page, so the next step is always the same colour. Green means done (paid, active, healthy), amber means something needs attention (overdue invoices, invites waiting, a loss this month, revenue at risk), blue means in progress (sent and waiting to be paid, renews soon), and red is kept for errors and destructive actions only. Grey helper text was raised from slate-400 to slate-500 so it meets WCAG AA (4.5:1). The palette itself is unchanged.
 
 ## Pay with PayPal (test sandbox)
 
@@ -55,7 +63,7 @@ Next to the demo cards, the company owner can pay for a **Growth** or **Scale** 
 - **Web:** on **Plan and billing**, pick a paid plan; the confirm window has **Or pay with PayPal (test sandbox)** under the demo-card button. No card on file is needed for PayPal.
 - **Phone app:** on **Plan and billing**, pick a paid plan and tap **Pay with PayPal (test)**. The app opens the web app's PayPal page for that upgrade in the browser, with a 30-minute link that can only pay for that plan, for that company, as its owner, and can't be used to sign in. Come back to the app and the plan updates by itself.
 - **Prices:** plan prices are in Jamaican dollars, but PayPal charges US dollars, so PayPal is charged at a fixed demo rate of **US$1 = J$155** (Growth J$4,900 = US$31.61, Scale J$14,900 = US$96.13). Billing history still shows the J$ price.
-- **Checked on the server:** before the plan changes, the server asks PayPal itself whether the PayPal order is `COMPLETED`, in USD, for exactly the plan's price. Each PayPal order id pays for one charge only (stored on the billing row, unique). This lives in `changePlan` in `web/src/lib/billing.ts`, after the same owner-only, tenant and seat checks as a demo-card upgrade; the PayPal pieces are in `web/src/lib/paypal.ts` and `web/src/lib/paypalVerify.ts`. If PayPal can't be reached, the plan stays as it is and the owner can tap **Check the PayPal payment again**.
+- **Checked on the server:** before the plan changes, the server asks PayPal itself whether the PayPal order is `COMPLETED`, in USD, for exactly the plan's price. Each PayPal order id pays for one charge only (stored on the billing row, unique). Sending the same payment again (PayPal's approval, a reload and the phone app's re-check can all do this, even at the same moment) is safe: the charge is recorded and the plan changed in one statement that skips a duplicate order id, and a repeat for the same company and plan is answered with the plan it already paid for. A payment used by another company, or replayed after the company moved off that plan, is refused. This lives in `changePlan` in `web/src/lib/billing.ts`, after the same owner-only, tenant and seat checks as a demo-card upgrade; the PayPal pieces are in `web/src/lib/paypal.ts` and `web/src/lib/paypalVerify.ts`. If PayPal can't be reached, the plan stays as it is and the owner can tap **Check the PayPal payment again**.
 - **Who can pay:** only the owner, as for demo-card upgrades. Admins, members and viewers don't see the option and the API refuses them.
 - **Off by default:** without both settings below, no PayPal option shows anywhere and upgrades work exactly as before with the demo cards.
 
@@ -86,6 +94,11 @@ The password for each is `demo1234`, or use the one-tap buttons on the sign-in p
 | Andre Lewis | member@ledgerline.demo | Member at Blue Mahoe Coffee |
 | Grace Clarke | viewer@ledgerline.demo | Viewer (accountant) at Blue Mahoe Coffee |
 | Kemar Reid | kemar@kingstonfixit.demo | Owner of Kingston Fix-It, a separate company |
+| Jordan Ellis | ops@ledgerline.demo | Platform operator: the read-only platform console, with real visitors' companies anonymised |
+
+**Keeping the demo tidy.** Everyone shares these logins, so the sample companies look after themselves: what visitors add to them (invoices, customers, expenses, invites, extra companies) is cleared after a day, each sample company goes back to its own plan a day after a visitor changes it, the demo people can't be removed or demoted, and each sample company takes at most 60 additions of each kind a day ("Sign up free to keep going"). The clean-up runs on a demo sign-in, at most every ten minutes (`web/src/lib/demo.ts`). Companies people sign up for themselves are never touched.
+
+**Full platform console.** Set `ADMIN_EMAILS` on the web server (comma-separated) to give those accounts the full console, with company names and owners' emails. Without it, only the demo operator sees the console, and real sign-ups show there as "Customer company #N".
 
 ## Stack
 
@@ -93,6 +106,56 @@ The password for each is `demo1234`, or use the one-tap buttons on the sign-in p
 - **Database:** Postgres on Neon (`@neondatabase/serverless`). With no `DATABASE_URL`, an in-memory PGlite database is used so it runs with zero setup. The schema and sample data are created on first request.
 - **Auth:** HMAC-signed session tokens (cookie on the web, Bearer token on the phone), scrypt password hashes
 - **Mobile:** Expo SDK 58, Expo Router, React Native, SecureStore for the token
+
+## Architecture
+
+```
+Phone app (Expo)  ─┐  Authorization: Bearer <token>
+                   ├──>  Next.js route handlers (web/src/app/api, on Vercel)  ──>  Postgres (Neon)
+Web app (Next.js) ─┘  ll_session cookie            web/src/lib/*: auth, tenant guard, rules
+```
+
+Every route starts with `requireCtx()` (company and role), `currentUser()` or `requireOperator()` (platform console), and all business rules (prices, plan limits, seats, totals, who may do what) run on the server.
+
+### Data model
+
+| Table | What it holds |
+|---|---|
+| `companies` | Tenants: plan, demo card, renewal date; `is_demo` and `demo_plan` mark the sample companies |
+| `users` | People: scrypt password hash, active company, `platform_role` (operator / demo_operator) |
+| `memberships` | Who is in which company, with role (owner, admin, member, viewer) and status (active, invited) |
+| `customers`, `invoices`, `expenses` | A company's records; invoice numbers are unique per company |
+| `billing` | Plan charges; `paypal_order_id` is unique, so one PayPal payment pays once |
+| `activity` | The audit log of who did what |
+| `sign_in_attempts` | Failed sign-ins and sign-ups per hashed network address (rate limit) |
+| `app_setup`, `app_schema`, `app_jobs` | First-run seeding claim, schema version, demo upkeep timestamps |
+
+The schema is created and upgraded on first use (`web/src/lib/schema.ts`, `setup.ts`). Once a database records the current schema version, later cold starts skip the schema statements entirely, so two instances starting together no longer race on them.
+
+### API
+
+| Route | What it does |
+|---|---|
+| `POST /api/auth/signup`, `/login`, `/demo`, `/logout` | Accounts and sessions |
+| `GET /api/me` | The signed-in person, their companies, invitations and platform access |
+| `POST/PATCH /api/companies` | Start another company, switch company |
+| `GET/POST /api/invites` | Invitations waiting for you; accept or decline |
+| `GET /api/dashboard` | Figures for the dashboard |
+| `/api/customers`, `/api/invoices`, `/api/invoices/[id]`, `/api/expenses`, `/api/expenses/[id]` | Records, filtered by company |
+| `/api/team`, `/api/team/[id]` | Invite, change roles, remove |
+| `/api/billing`, `/api/billing/paypal`, `/api/billing/pay-link`, `GET /api/paypal` | Plans and billing (demo cards, PayPal sandbox) |
+| `GET /api/activity` | The activity log (paid plans) |
+| `GET /api/export`, `GET /api/export?table=invoices` | Your company's data as JSON or CSV |
+| `GET /api/platform?page=&plan=&health=` | The platform console (operators only, read only) |
+
+### Settings
+
+| Setting | What it is |
+|---|---|
+| `DATABASE_URL` | Neon Postgres connection string (without it, an in-memory PGlite database is used) |
+| `SESSION_SECRET` | Any long random string; signs sessions (required on a deployed server) |
+| `ADMIN_EMAILS` | Optional: comma-separated emails that get the full platform console |
+| `NEXT_PUBLIC_PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_ENV` | Optional PayPal sandbox (see above) |
 
 ## Run it
 

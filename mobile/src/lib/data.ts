@@ -15,6 +15,10 @@ export type Me = {
   company: { id: number; name: string; industry: string; city: string; color: string; plan: PlanId } | null;
   role: Role | null;
   plan: Plan | null;
+  /** Team invitations waiting for this person. */
+  invites?: { company_id: number; name: string; color: string; role: Role; title: string }[];
+  /** Access to the platform console, if any. */
+  platform?: 'operator' | 'demo_operator' | null;
 };
 export type InvoiceRow = {
   id: number;
@@ -30,10 +34,12 @@ export type InvoiceRow = {
 const RANK: Record<Role, number> = { viewer: 0, member: 1, admin: 2, owner: 3 };
 export const can = (role: Role | null | undefined, min: Role) => !!role && RANK[role] >= RANK[min];
 
+// Colour roles: green = done, amber = needs attention, blue = in progress, gray = neutral.
+// Red is kept for errors and destructive actions only.
 export const STATUS: Record<string, { label: string; tone: 'green' | 'amber' | 'blue' | 'red' | 'gray' | 'indigo' }> = {
   draft: { label: 'Draft', tone: 'gray' },
   sent: { label: 'Sent', tone: 'blue' },
-  overdue: { label: 'Overdue', tone: 'red' },
+  overdue: { label: 'Overdue', tone: 'amber' },
   paid: { label: 'Paid', tone: 'green' },
   invited: { label: 'Invited', tone: 'amber' },
   owner: { label: 'Owner', tone: 'indigo' },

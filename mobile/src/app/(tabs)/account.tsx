@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { DataExport, InviteList, PlatformLink } from '../../components/AccountExtras';
 import { DemoList } from '../../components/SignIn';
 import { Avatar, Badge, Button, Card, CompanyMark, Header, StatusBadge, styles as ui } from '../../components/ui';
 import { API_URL } from '../../lib/api';
@@ -35,6 +36,9 @@ export default function Account() {
             <Text style={{ color: colors.textDim }}>{me.user.email}</Text>
           </View>
         </Card>
+
+        <InviteList />
+        <PlatformLink />
 
         <View style={{ gap: 10 }}>
           <Text style={ui.h2}>Your companies</Text>
@@ -98,6 +102,8 @@ export default function Account() {
             <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
           </Card>
         </Pressable>
+
+        <DataExport />
 
         <View style={{ gap: 10 }}>
           <Text style={ui.h2}>Switch demo account</Text>

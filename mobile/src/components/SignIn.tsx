@@ -16,6 +16,12 @@ export const DEMOS = [
   { role: 'member', name: 'Andre Lewis', what: 'Member. Creates invoices and expenses.', icon: 'person' as const },
   { role: 'viewer', name: 'Grace Clarke', what: 'Viewer. The accountant: looks, never changes.', icon: 'eye' as const },
   { role: 'other', name: 'Kemar Reid', what: 'Owner of Kingston Fix-It, another company.', icon: 'construct' as const },
+  {
+    role: 'ops',
+    name: 'Jordan Ellis',
+    what: 'Runs Ledgerline. Read-only console of every company.',
+    icon: 'speedometer' as const,
+  },
 ];
 
 export function DemoList({ current }: { current?: string }) {

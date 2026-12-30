@@ -219,7 +219,7 @@ export default function Home() {
               <p className="text-sm text-slate-500">{p.blurb}</p>
               <p className="mt-4 text-3xl font-black">
                 {p.price}
-                <span className="text-sm font-medium text-slate-400">{p.price === "Free" ? "" : " / month"}</span>
+                <span className="text-sm font-medium text-slate-500">{p.price === "Free" ? "" : " / month"}</span>
               </p>
               <ul className="mt-5 space-y-2 text-sm">
                 {p.features.map((f) => (

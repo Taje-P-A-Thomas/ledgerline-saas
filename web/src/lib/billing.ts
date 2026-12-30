@@ -66,43 +66,30 @@ export function planUsdCents(plan: PlanId) {
  * Every plan change goes through here. Paid plans are charged to a demo card, or, with
  * `payment.method === "paypal"`, to a PayPal sandbox order that the server checks with PayPal
  * (completed, USD, exactly the plan's price, never used before) before the plan changes.
+ *
+ * The PayPal path is idempotent: PayPal's approval, a page reload and the phone app's
+ * "check again" can all send the same order id. The first one records the charge; any repeat
+ * for the same company and plan is answered with the plan it already paid for, and a repeat
+ * from anywhere else is refused. Recording the charge and changing the plan happen in one
+ * statement that never trips the unique key on paypal_order_id.
+ *
+ * @returns "changed", or "already" when this PayPal order had already paid for this plan.
  */
-export async function changePlan(ctx: Ctx, plan: string, payment: { method?: string; paypalOrderId?: string } = {}) {
-  const to = await checkPlanChange(ctx, plan);
-  const from = ctx.company.plan;
+export async function changePlan(
+  ctx: Ctx,
+  plan: string,
+  payment: { method?: string; paypalOrderId?: string } = {},
+): Promise<"changed" | "already"> {
   const paypal = payment.method === "paypal";
-  if (PLANS[to].price > 0 && paypal) {
-    need(paypalReady(), 409, "PayPal test checkout isn't set up on this server.");
+  if (paypal) {
     const id = payment.paypalOrderId ?? "";
     need(isPaypalOrderId(id), 400, "That isn't a PayPal order.");
-    const used = await one("SELECT id FROM billing WHERE paypal_order_id = $1", [id]);
-    need(!used, 409, "That PayPal payment has already been used.");
-    const cents = planUsdCents(to);
-    const check = await verifyPaypalOrder(id, cents);
-    if (!check.ok) {
-      console.error(`PayPal check for company ${ctx.company.id} could not pass (${check.status}): ${check.reason}`);
-      if (check.status === "unverified")
-        throw new HttpError(503, "We couldn't confirm the PayPal payment yet. Try again in a minute.");
-      throw new HttpError(402, "PayPal didn't confirm a payment of this plan's price.");
-    }
-    try {
-      // The unique index on paypal_order_id means one PayPal order can only pay for one charge.
-      await q(
-        "INSERT INTO billing (company_id, plan, amount, note, card_last4, paypal_order_id) VALUES ($1,$2,$3,$4,NULL,$5)",
-        [
-          ctx.company.id,
-          to,
-          PLANS[to].price,
-          `${PLANS[to].name} plan, monthly (PayPal sandbox order ${id}, US$${usdValue(cents)} at ${DEMO_RATE_TEXT.toLowerCase()})`,
-          id,
-        ],
-      );
-    } catch (e) {
-      if ((e as { code?: string }).code === "23505")
-        throw new HttpError(409, "That PayPal payment has already been used.");
-      throw e;
-    }
-    await q("UPDATE companies SET plan = $2, renews_on = CURRENT_DATE + 30 WHERE id = $1", [ctx.company.id, to]);
+    if (await alreadyPaid(ctx, id, plan)) return "already";
+  }
+  const to = await checkPlanChange(ctx, plan);
+  const from = ctx.company.plan;
+  if (PLANS[to].price > 0 && paypal) {
+    if (!(await payWithPaypal(ctx, to, payment.paypalOrderId ?? ""))) return "already";
   } else if (PLANS[to].price > 0) {
     need(ctx.company.card_last4, 402, "Add a payment card first.");
     await q("INSERT INTO billing (company_id, plan, amount, note, card_last4) VALUES ($1,$2,$3,$4,$5)", [
@@ -112,13 +99,69 @@ export async function changePlan(ctx: Ctx, plan: string, payment: { method?: str
       `${PLANS[to].name} plan, monthly (demo charge)`,
       ctx.company.card_last4,
     ]);
-    await q("UPDATE companies SET plan = $2, renews_on = CURRENT_DATE + 30 WHERE id = $1", [ctx.company.id, to]);
+    await q("UPDATE companies SET plan = $2, renews_on = CURRENT_DATE + 30, plan_changed_at = now() WHERE id = $1", [
+      ctx.company.id,
+      to,
+    ]);
   } else {
     need(!paypal, 400, "The Starter plan is free, so there's nothing to pay.");
-    await q("UPDATE companies SET plan = 'starter', renews_on = NULL WHERE id = $1", [ctx.company.id]);
+    await q("UPDATE companies SET plan = 'starter', renews_on = NULL, plan_changed_at = now() WHERE id = $1", [
+      ctx.company.id,
+    ]);
   }
   await log(
     ctx,
     `Changed the plan from ${PLANS[from].name} to ${PLANS[to].name}${paypal ? " (PayPal test payment)" : ""}`,
   );
+  return "changed";
+}
+
+/**
+ * True when this PayPal order already paid for `plan` at this company and the company is still
+ * on that plan (a repeat of the same payment). Refuses an order that paid for anything else,
+ * including an old payment replayed after the company moved off that plan.
+ */
+async function alreadyPaid(ctx: Ctx, orderId: string, plan: string) {
+  const used = await one<{ company_id: number; plan: string; current: string }>(
+    `SELECT b.company_id, b.plan, c.plan AS current FROM billing b JOIN companies c ON c.id = b.company_id
+     WHERE b.paypal_order_id = $1`,
+    [orderId],
+  );
+  if (!used) return false;
+  const repeat = used.company_id === ctx.company.id && used.plan === plan && used.current === plan;
+  need(repeat, 409, "That PayPal payment has already been used.");
+  return true;
+}
+
+/**
+ * Checks the order with PayPal, then records the charge and moves the plan in one statement.
+ *
+ * @returns false when a simultaneous request with the same order id got there first.
+ */
+async function payWithPaypal(ctx: Ctx, to: PlanId, id: string): Promise<boolean> {
+  need(paypalReady(), 409, "PayPal test checkout isn't set up on this server.");
+  const cents = planUsdCents(to);
+  const check = await verifyPaypalOrder(id, cents);
+  if (!check.ok) {
+    console.error(`PayPal check for company ${ctx.company.id} could not pass (${check.status}): ${check.reason}`);
+    if (check.status === "unverified")
+      throw new HttpError(503, "We couldn't confirm the PayPal payment yet. Try again in a minute.");
+    throw new HttpError(402, "PayPal didn't confirm a payment of this plan's price.");
+  }
+  const note = `${PLANS[to].name} plan, monthly (PayPal sandbox order ${id}, US$${usdValue(cents)} at ${DEMO_RATE_TEXT.toLowerCase()})`;
+  // ON CONFLICT DO NOTHING: a request that loses a race on the same order id inserts nothing,
+  // changes nothing, and is then answered by alreadyPaid like any other repeat.
+  const changed = await q(
+    `WITH charge AS (
+       INSERT INTO billing (company_id, plan, amount, note, card_last4, paypal_order_id)
+       VALUES ($1, $2, $3, $4, NULL, $5)
+       ON CONFLICT (paypal_order_id) DO NOTHING RETURNING id
+     )
+     UPDATE companies SET plan = $2, renews_on = CURRENT_DATE + 30, plan_changed_at = now()
+     WHERE id = $1 AND EXISTS (SELECT 1 FROM charge) RETURNING id`,
+    [ctx.company.id, to, PLANS[to].price, note, id],
+  );
+  if (changed.length > 0) return true;
+  if (await alreadyPaid(ctx, id, to)) return false;
+  throw new HttpError(409, "That PayPal payment has already been used.");
 }

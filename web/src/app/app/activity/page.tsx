@@ -45,7 +45,7 @@ export default function Activity() {
               <p className="flex-1 text-sm">
                 <b>{a.name || "Someone"}</b> {a.action.charAt(0).toLowerCase() + a.action.slice(1)}
               </p>
-              <span className="whitespace-nowrap text-xs text-slate-400">{ago(a.created_at)}</span>
+              <span className="whitespace-nowrap text-xs text-slate-500">{ago(a.created_at)}</span>
             </div>
           ))}
         </div>

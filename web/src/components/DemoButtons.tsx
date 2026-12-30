@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, Shield, UserRound, Crown, Wrench } from "lucide-react";
+import { Eye, Gauge, Shield, UserRound, Crown, Wrench } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useSession } from "./session";
@@ -26,7 +26,15 @@ export const DEMOS = [
     what: "Owner of Kingston Fix-It, a different company on the free plan.",
     icon: Wrench,
   },
+  {
+    role: "ops",
+    name: "Jordan Ellis",
+    what: "Runs Ledgerline itself. Read-only platform console: tenants, plans and billing health.",
+    icon: Gauge,
+  },
 ];
+
+const label = (role: string) => (role === "other" ? "owner" : role === "ops" ? "platform operator" : role);
 
 export function DemoButtons({ compact = false }: { compact?: boolean }) {
   const { demo } = useSession();
@@ -38,7 +46,7 @@ export function DemoButtons({ compact = false }: { compact?: boolean }) {
     setErr("");
     try {
       await demo(role);
-      router.push("/app");
+      router.push(role === "ops" ? "/platform" : "/app");
     } catch (e) {
       setErr((e as Error).message);
       setBusy("");
@@ -75,7 +83,7 @@ export function DemoButtons({ compact = false }: { compact?: boolean }) {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-bold">
-              {d.name} <span className="font-medium text-slate-400">· {d.role === "other" ? "owner" : d.role}</span>
+              {d.name} <span className="font-medium text-slate-500">· {label(d.role)}</span>
             </span>
             <span className="block text-xs text-slate-500">{d.what}</span>
           </span>

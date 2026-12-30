@@ -74,7 +74,7 @@ export default function InvoiceScreen() {
             <Meta
               label={inv.paid_on ? 'Paid' : 'Due'}
               value={date(inv.paid_on || inv.due_on)}
-              tone={inv.status === 'overdue' ? colors.danger : undefined}
+              tone={inv.status === 'overdue' ? colors.amber : undefined}
             />
           </View>
           <View style={{ height: 1, backgroundColor: colors.border }} />

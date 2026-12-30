@@ -106,7 +106,7 @@ export default function InvoicePage() {
           </div>
           <div>
             <p className="label">{inv.paid_on ? "Paid" : "Due"}</p>
-            <p className={`font-semibold ${inv.status === "overdue" ? "text-red-600" : ""}`}>
+            <p className={`font-semibold ${inv.status === "overdue" ? "text-amber-700" : ""}`}>
               {date(inv.paid_on || inv.due_on)}
             </p>
           </div>
@@ -140,7 +140,7 @@ export default function InvoicePage() {
             <p className="mt-1 text-xs text-slate-500">No GCT added in this concept.</p>
           </div>
         </div>
-        {inv.created_by_name ? <p className="mt-8 text-xs text-slate-400">Created by {inv.created_by_name}</p> : null}
+        {inv.created_by_name ? <p className="mt-8 text-xs text-slate-500">Created by {inv.created_by_name}</p> : null}
       </div>
     </div>
   );
