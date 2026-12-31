@@ -10,15 +10,30 @@ This is a portfolio concept. Companies, people and figures are made up, and no r
 
 ### Web
 
-![web-landing](docs/screenshots/web-landing.png)
-![web-dashboard](docs/screenshots/web-dashboard.png)
-![web-invoice](docs/screenshots/web-invoice.png)
-![web-team](docs/screenshots/web-team.png)
-![web-billing](docs/screenshots/web-billing.png)
+![The landing page with the live sample numbers](../docs/screenshots/web-landing.jpg)
+_The landing page with the live sample numbers._
+
+![The owner's dashboard: money in and out, best customers and an overdue warning in amber](../docs/screenshots/web-dashboard.jpg)
+_The owner's dashboard: money in and out, best customers and an overdue warning in amber._
+
+![An overdue invoice, ready to mark as paid or print](../docs/screenshots/web-invoice.jpg)
+_An overdue invoice, ready to mark as paid or print._
+
+![The team, with roles and a waiting invite](../docs/screenshots/web-team.jpg)
+_The team, with roles and a waiting invite._
+
+![Plan and billing: seats, plan cards, the demo card and billing history](../docs/screenshots/web-billing.jpg)
+_Plan and billing: seats, plan cards, the demo card and billing history._
+
+![Your data: download everything as JSON, or invoices, customers and expenses as CSV](../docs/screenshots/web-data-export.jpg)
+_Your data: download everything as JSON, or invoices, customers and expenses as CSV._
+
+![The read-only platform console (demo operator): tenants, revenue, plan charges and billing health](../docs/screenshots/web-platform-console.jpg)
+_The read-only platform console (demo operator): tenants, revenue, plan charges and billing health._
 
 ### Phone
 
-| ![phone-home](docs/screenshots/phone-home.png) | ![phone-invoice](docs/screenshots/phone-invoice.png) | ![phone-expenses](docs/screenshots/phone-expenses.png) | ![phone-team](docs/screenshots/phone-team.png) | ![phone-billing](docs/screenshots/phone-billing.png) | ![phone-switched](docs/screenshots/phone-switched.png) |
+| ![phone-home](../docs/screenshots/phone-home.png) | ![phone-invoice](../docs/screenshots/phone-invoice.png) | ![phone-expenses](../docs/screenshots/phone-expenses.png) | ![phone-team](../docs/screenshots/phone-team.png) | ![phone-billing](../docs/screenshots/phone-billing.png) | ![phone-switched](../docs/screenshots/phone-switched.png) |
 |---|---|---|---|---|---|
 
 ## What's in it
