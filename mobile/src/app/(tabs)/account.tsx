@@ -114,8 +114,8 @@ export default function Account() {
         <Card style={{ gap: 8 }}>
           <Text style={ui.h2}>About Ledgerline</Text>
           <Text style={{ color: colors.textDim, lineHeight: 20 }}>
-            A portfolio concept of a small-business dashboard. The companies, people and figures are made up, and plan
-            charges go to demo cards only.
+            A portfolio concept of a small-business dashboard. Designed and Developed by Tajé Pierre André Thomas. The
+            companies, people and figures are made up, and plan charges go to demo cards only.
           </Text>
           <Pressable
             onPress={() => Linking.openURL(API_URL)}

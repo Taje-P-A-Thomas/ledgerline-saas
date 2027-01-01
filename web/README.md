@@ -2,7 +2,7 @@
 
 The back office for small businesses: a multi-tenant SaaS dashboard for invoices, customers, expenses and the team, with subscription plans and mock billing. Built for Caribbean small businesses.
 
-This is a portfolio concept. Companies, people and figures are made up, and no real money moves: plan charges are recorded against demo cards only.
+This is a portfolio concept. Designed and Developed by Tajé Pierre André Thomas. Companies, people and figures are made up, and no real money moves: plan charges are recorded against demo cards only.
 
 **Live web app:** https://ledgerline-saas.vercel.app
 

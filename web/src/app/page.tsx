@@ -237,8 +237,8 @@ export default function Home() {
       </section>
 
       <footer className="border-t border-slate-200 bg-white py-8 text-center text-xs text-slate-500">
-        Ledgerline is a portfolio concept by Taje Thomas. Companies, people and payments here are made up, and no real
-        money moves.
+        Ledgerline is a portfolio concept. Designed and Developed by Tajé Pierre André Thomas. Companies, people and
+        payments here are made up, and no real money moves.
       </footer>
     </div>
   );
